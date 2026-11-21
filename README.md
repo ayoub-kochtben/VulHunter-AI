@@ -19,6 +19,41 @@ similarity and ML predictions are **supporting context, never proof**.
 ![Dashboard](docs/screenshots/dashboard.jpg)
 ![AI Investigation](docs/screenshots/ai-investigation.jpg)
 
+## Demonstration — OWASP Juice Shop (real target)
+All three skills were run against a locally installed OWASP Juice Shop (v20.4.0, Node, no Docker),
+which is a deliberately vulnerable application intended for authorized security practice.
+
+| Skill | Result | Evidence |
+|-------|--------|----------|
+| **SQLi** | 🔴 **Confirmed** (1.0) | DB error triggered by syntax-breaking input on `/rest/products/search?q=` |
+| **IDOR** | 🔴 **Confirmed** (1.0) | attacker account read the owner's basket `/rest/basket/6`; owner-only marker `"UserId":26` present |
+| **XSS**  | 🟠 **Potential** → manually confirmed | tool reported DOM source→sink indicators + missing CSP (honest: not provable from a JSON server response), then confirmed in-browser |
+
+### Why XSS is reported "potential", not auto-"confirmed"
+Juice Shop's XSS is **DOM-based** (Angular `bypassSecurityTrustHtml` on the search field) and the REST
+API returns JSON, so no HTML injection is provable from the *server response*. The engine therefore
+flags it as weak/potential requiring manual verification — rather than fabricating a confirmation.
+This is the intended "evidence-based → manual verification" workflow.
+
+### Manual DOM-XSS confirmation (browser)
+Injecting `<img src=x onerror="…">` via `#/search?q=` executed JavaScript in Juice Shop's origin
+(console marker logged, `document.title` rewritten to `VH_XSS_PROVEN`, the `<img>` rendered into the
+DOM). A non-`alert()` payload was used on purpose so no blocking dialog is triggered. Juice Shop's own
+challenge banners ("View another user's shopping basket", error handling) independently corroborate
+the IDOR and SQLi findings.
+
+![Juice Shop DOM XSS confirmed](docs/screenshots/juiceshop-dom-xss.jpg)
+
+### Reproduce
+```bash
+# 1. install & run Juice Shop (prebuilt node build, no Docker)
+#    download juice-shop-<ver>_node22_win32_x64.zip from the project's GitHub releases,
+#    unzip into labs/juice-shop, then:
+cd labs/juice-shop && node build/app.js        # http://127.0.0.1:3000
+# 2. in the VulnHunter dashboard: create a target scoped to 127.0.0.1:3000, authorize active
+#    testing, (for IDOR) add two test accounts' bearer tokens, then launch each skill.
+```
+
 ## Architecture
 ```
 Main Agent (orchestrator)
