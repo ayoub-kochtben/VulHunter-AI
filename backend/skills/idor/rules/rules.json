@@ -1,0 +1,29 @@
+{
+  "title": "Insecure Direct Object Reference",
+  "description": "Detects broken object-level authorization by requesting one test account's resources as another test account (and unauthenticated) and comparing responses. Uses only user-declared test accounts and resources.",
+  "rag_seed_query": "IDOR insecure direct object reference broken object level authorization BOLA access control bypass",
+  "requires_active": true,
+  "techniques": ["Horizontal access (user A vs user B)", "Unauthenticated access", "Object-reference enumeration (declared neighbourhood only)"],
+  "options": {
+    "max_resources": 15,
+    "resources": [],
+    "id_probe": false
+  },
+  "options_help": {
+    "resources": "List of {url, param?, contains?} owned by the FIRST (owner) test account. 'contains' is a string that only appears in the owner's private data and confirms a leak.",
+    "test_accounts": "Defined on the target: list of {label, role, cookies|bearer|headers}. role 'attacker' is the non-owner; others own resources."
+  },
+  "evidence_requirements": {
+    "strong": "A non-owner (attacker or unauthenticated) receives the owner's object with a success status and matching content (or the declared private marker).",
+    "medium": "Partial leak or success status without full content match.",
+    "weak": "A parameter merely looks like an object reference (no authorization test performed).",
+    "negative": "Non-owner receives 401/403 or is redirected to login."
+  },
+  "false_positive_rules": [
+    "Only compare resources the user declares as owned by their own test accounts.",
+    "Confirm the owner can actually access the resource before testing others.",
+    "Public resources are not IDOR; require the resource to be owner-private (use a 'contains' marker).",
+    "A generic error or login page returned to the attacker is a negative, not a leak.",
+    "Never access real third-party accounts; test accounts and resources must belong to the user."
+  ]
+}

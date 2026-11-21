@@ -1,0 +1,29 @@
+[
+  {
+    "title": "OWASP — Insecure Direct Object References / Broken Object Level Authorization",
+    "url": "https://owasp.org/www-project-api-security/",
+    "source": "OWASP API Security Project",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": ["bola", "object reference", "authorization"]
+  },
+  {
+    "title": "OWASP — Authorization Testing / Access Control",
+    "url": "https://owasp.org/www-community/Broken_Access_Control",
+    "source": "OWASP",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": ["horizontal", "vertical", "access control"]
+  },
+  {
+    "title": "PortSwigger Web Security Academy — Access control vulnerabilities and IDOR",
+    "url": "https://portswigger.net/web-security/access-control/idor",
+    "source": "PortSwigger",
+    "category": "idor",
+    "license": "proprietary (link + attribution only)",
+    "is_synthetic": false,
+    "indicators": ["idor", "object reference", "horizontal privilege"]
+  }
+]

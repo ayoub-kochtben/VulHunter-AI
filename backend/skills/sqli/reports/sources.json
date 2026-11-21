@@ -1,0 +1,29 @@
+[
+  {
+    "title": "OWASP — SQL Injection",
+    "url": "https://owasp.org/www-community/attacks/SQL_Injection",
+    "source": "OWASP",
+    "category": "sqli",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": ["error-based", "blind", "union", "boolean", "time"]
+  },
+  {
+    "title": "OWASP — SQL Injection Prevention Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+    "source": "OWASP Cheat Sheet Series",
+    "category": "sqli",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": ["parameterized queries", "prepared statements", "input validation"]
+  },
+  {
+    "title": "PortSwigger Web Security Academy — SQL injection",
+    "url": "https://portswigger.net/web-security/sql-injection",
+    "source": "PortSwigger",
+    "category": "sqli",
+    "license": "proprietary (link + attribution only)",
+    "is_synthetic": false,
+    "indicators": ["error-based", "boolean blind", "time blind", "dbms fingerprint"]
+  }
+]

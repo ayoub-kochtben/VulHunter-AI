@@ -1,0 +1,27 @@
+{
+  "title": "Cross-Site Scripting",
+  "description": "Detects reflected, stored (opt-in) and DOM-based XSS indicators using inert canaries and HTML-context analysis. Never executes script against the target.",
+  "rag_seed_query": "cross-site scripting XSS reflected stored DOM HTML context encoding bypass filter",
+  "requires_active": true,
+  "techniques": ["Reflected XSS", "Stored XSS", "DOM-based XSS", "Context analysis", "Encoding/sanitization review"],
+  "techniques_note": "Stored XSS is only attempted against local labs when allow_stored is set, because it persists data.",
+  "options": {
+    "max_injection_points": 25,
+    "allow_form_posts": false,
+    "extra_parameters": [],
+    "allow_stored": false
+  },
+  "evidence_requirements": {
+    "strong": "An injected inert element is parsed as a real HTML node (verified by re-parsing the response), i.e. < and > are returned unencoded in an HTML context.",
+    "medium": "Context-breaking characters survive unencoded in a dangerous context (attribute/script) but element parsing is not confirmed.",
+    "weak": "Value reflected with special characters encoded, reflection in non-HTML content, or a DOM source->sink pattern found by static inspection.",
+    "confirmed_requires": "strong evidence AND (no CSP OR CSP demonstrably does not block the vector) AND manual browser confirmation noted"
+  },
+  "false_positive_rules": [
+    "A unique random marker must be reflected verbatim; do not treat a coincidental substring as a reflection.",
+    "Reflection in application/json or text/plain is not XSS unless a client renders it as HTML; downgrade to weak.",
+    "If a Content-Security-Policy would block inline script, do not claim script execution without proving a bypass.",
+    "DOM source/sink regex matches are indicators only; data flow must be reviewed manually.",
+    "Encoded output (&lt; &gt; &quot;) is evidence of a working defence, record as negative."
+  ]
+}

@@ -1,0 +1,17 @@
+# VulnHunter AI - backend dependencies (Python 3.12)
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+pydantic-settings>=2.2
+httpx>=0.27
+beautifulsoup4>=4.12
+lxml>=5.0
+chromadb>=0.5
+sentence-transformers>=3.0
+scikit-learn>=1.4
+numpy>=1.26
+reportlab>=4.0
+pytest>=8.0
+# Optional
+# playwright>=1.44   # only for JS-rendered pages (python -m playwright install chromium)
+# semgrep>=1.70      # optional source-code analysis (pip install semgrep)

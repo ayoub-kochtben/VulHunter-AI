@@ -1,0 +1,40 @@
+{
+  "title": "SQL Injection",
+  "description": "Detects error-based, boolean-based and (opt-in) time-based SQL injection by observing how the application reacts to syntax-breaking and truth-value inputs. Does not read or modify data.",
+  "rag_seed_query": "SQL injection error based boolean blind time based database error WAF bypass parameter",
+  "requires_active": true,
+  "techniques": ["Error-based", "Boolean-based blind", "Time-based blind", "DBMS error fingerprinting"],
+  "options": {
+    "max_injection_points": 20,
+    "allow_form_posts": false,
+    "time_based": false,
+    "extra_parameters": []
+  },
+  "probes": {
+    "syntax_break": "'",
+    "syntax_balanced": "''",
+    "truth_true": ["{v}' AND '1'='1", "{v}\" AND \"1\"=\"1"],
+    "truth_false": ["{v}' AND '1'='2", "{v}\" AND \"1\"=\"2"],
+    "truth_true_numeric": ["{v} AND 1=1"],
+    "truth_false_numeric": ["{v} AND 1=2"],
+    "delay_seconds": 4,
+    "delay": {
+      "MySQL/MariaDB": "{v}' AND SLEEP({d})-- -",
+      "PostgreSQL": "{v}' AND (SELECT 1 FROM PG_SLEEP({d}))-- -",
+      "Microsoft SQL Server": "{v}'; WAITFOR DELAY '0:0:{d}'-- -"
+    }
+  },
+  "evidence_requirements": {
+    "strong": "A DBMS error appears only with syntax-breaking input and clears when quotes are balanced; OR a reproducible boolean differential against a stable baseline.",
+    "medium": "A DBMS error appears but balancing does not remove it; OR a reproducible time delay (load-sensitive).",
+    "weak": "Status-code change on a quote with no SQL error text.",
+    "confirmed_requires": "strong evidence reproduced; time-based alone stays medium"
+  },
+  "false_positive_rules": [
+    "The baseline must be stable (>=0.98 self-similarity) before trusting boolean differentials.",
+    "Only count DBMS errors that are absent from the untouched baseline response.",
+    "Require boolean and time differentials to reproduce at least twice.",
+    "A 5xx on a quote is not proof of SQLi; it may be generic input validation.",
+    "Never use UNION data extraction, stacked queries, or any payload that writes/deletes data."
+  ]
+}
