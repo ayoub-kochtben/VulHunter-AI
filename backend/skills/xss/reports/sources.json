@@ -1,0 +1,30 @@
+[
+  {
+    "title": "OWASP — Cross Site Scripting (XSS)",
+    "url": "https://owasp.org/www-community/attacks/xss/",
+    "source": "OWASP",
+    "category": "xss",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": ["reflected", "stored", "dom", "context", "encoding"],
+    "note": "Authoritative overview; link kept for attribution. Full-text ingestion is done by the collector respecting robots/licence."
+  },
+  {
+    "title": "OWASP — Cross Site Scripting Prevention Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+    "source": "OWASP Cheat Sheet Series",
+    "category": "xss",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": ["output encoding", "context", "sanitization"]
+  },
+  {
+    "title": "PortSwigger Web Security Academy — Cross-site scripting",
+    "url": "https://portswigger.net/web-security/cross-site-scripting",
+    "source": "PortSwigger",
+    "category": "xss",
+    "license": "proprietary (link + attribution only)",
+    "is_synthetic": false,
+    "indicators": ["reflected", "stored", "dom", "contexts", "csp"]
+  }
+]

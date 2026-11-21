@@ -1,0 +1,205 @@
+"""XSS Skill: reflected / stored (opt-in, local labs) / DOM-based indicators.
+
+Probes are harmless canaries: a unique alphanumeric marker, optionally wrapped with
+the characters needed to break out of a context (< > " ') and an inert custom tag
+<vhNNNN>. No script is ever executed against the target.
+"""
+from __future__ import annotations
+
+import re
+import secrets
+from urllib.parse import parse_qsl, urlsplit
+
+from bs4 import BeautifulSoup, Comment
+
+from backend.core.scope_manager import BudgetExceeded, InvestigationStopped, ScopeViolation
+from backend.core.skill_base import MEDIUM, NEGATIVE, STRONG, WEAK, BaseSkill, InvestigationContext, Observation
+from backend.scanner.http_analyzer import Exchange
+
+DOM_SOURCES = r"(location\.(hash|search|href)|document\.(URL|documentURI|referrer|cookie)|window\.name|postMessage)"
+DOM_SINKS = r"(\.innerHTML\s*=|\.outerHTML\s*=|document\.write(ln)?\(|insertAdjacentHTML\(|\beval\(|setTimeout\(\s*['\"`]|new Function\(|\$\([^)]*\)\.html\(|bypassSecurityTrust\w+\()"
+SCRIPT_RE = re.compile(r"<script[^>]*>(.*?)</script>", re.S | re.I)
+
+
+def _marker() -> str:
+    return "vh" + secrets.token_hex(4)
+
+
+def classify_context(body: str, marker: str) -> list[dict]:
+    """Return every reflection of `marker` with its HTML context and surviving chars."""
+    out = []
+    soup = BeautifulSoup(body, "lxml")
+    for s in soup.find_all("script"):
+        if marker in (s.string or ""):
+            out.append({"context": "script"})
+    for c in soup.find_all(string=lambda t: isinstance(t, Comment)):
+        if marker in c:
+            out.append({"context": "html_comment"})
+    for el in soup.find_all(True):
+        for attr, val in el.attrs.items():
+            v = " ".join(val) if isinstance(val, list) else str(val)
+            if marker in v:
+                ctx = "attribute_url" if attr in ("href", "src", "action", "formaction") else \
+                      "attribute_event" if attr.startswith("on") else "attribute"
+                out.append({"context": ctx, "tag": el.name, "attr": attr})
+    for t in soup.find_all(string=True):
+        if marker in t and t.parent.name not in ("script", "style") and not isinstance(t, Comment):
+            out.append({"context": "html_text", "tag": t.parent.name})
+    if not out and marker in body:
+        out.append({"context": "raw/non-html"})
+    return out
+
+
+def surviving_chars(body: str, marker: str) -> dict[str, bool]:
+    """Check which break-out characters come back unencoded next to the marker."""
+    res = {}
+    for name, ch in (("lt", "<"), ("gt", ">"), ("dquote", '"'), ("squote", "'")):
+        res[name] = (marker + ch) in body or (ch + marker) in body
+    return res
+
+
+class Skill(BaseSkill):
+    name = "xss"
+    title = "Cross-Site Scripting"
+
+    async def investigate(self, ctx: InvestigationContext) -> list[Observation]:
+        obs: list[Observation] = []
+        ctx.log("info", "XSS: passive analysis of fetched pages (DOM sources/sinks, CSP, existing reflections)")
+        obs += await self._passive(ctx)
+        if not ctx.active:
+            ctx.log("warn", "XSS: active testing not authorized -> reflection probes skipped")
+            return obs
+        max_points = int(ctx.options.get("max_injection_points", 25))
+        points = self._injection_points(ctx)[:max_points]
+        ctx.log("info", f"XSS: probing {len(points)} injection point(s) with inert canaries")
+        for method, url, param, base_params in points:
+            try:
+                obs += await self._probe_reflection(ctx, method, url, param, base_params)
+            except ScopeViolation as e:
+                ctx.log("warn", f"XSS: blocked {url}: {e}")
+            except (BudgetExceeded, InvestigationStopped) as e:
+                ctx.log("warn", f"XSS: stopping probes: {e}")
+                break
+        return obs
+
+    # ---------- injection points ----------
+    def _injection_points(self, ctx: InvestigationContext):
+        pts, seen = [], set()
+        for ep in ctx.discovery.endpoints:
+            if ep.method != "GET":
+                continue
+            q = dict(parse_qsl(urlsplit(ep.url).query, keep_blank_values=True))
+            base = ep.url.split("?")[0]
+            for p in ep.params:
+                key = ("GET", base, p)
+                if key not in seen:
+                    seen.add(key)
+                    pts.append(("GET", base, p, q))
+        for f in ctx.discovery.forms:
+            fields = {i["name"]: i.get("value") or "test" for i in f.inputs
+                      if i["type"] not in ("submit", "button", "file", "hidden", "password")}
+            hidden = {i["name"]: i.get("value", "") for i in f.inputs if i["type"] == "hidden"}
+            for p in fields:
+                key = (f.method, f.action, p)
+                if key in seen:
+                    continue
+                if f.method != "GET" and not ctx.options.get("allow_form_posts"):
+                    continue
+                seen.add(key)
+                pts.append((f.method, f.action, p, {**hidden, **fields}))
+        for p in ctx.options.get("extra_parameters", []):
+            pts.append(("GET", ctx.target["base_url"], p, {}))
+        return pts
+
+    async def _send(self, ctx, method, url, params, note) -> Exchange:
+        if method == "GET":
+            return await ctx.http.request("GET", url, params=params, active=True, note=note)
+        return await ctx.http.request("POST", url, data=params, active=True, note=note)
+
+    async def _probe_reflection(self, ctx, method, url, param, base_params) -> list[Observation]:
+        # Step 1: plain alphanumeric marker -> is the value reflected at all?
+        m1 = _marker()
+        ex1 = await self._send(ctx, method, url, {**base_params, param: m1}, f"xss reflection {param}")
+        if ex1.error or m1 not in ex1.body:
+            return []
+        contexts = classify_context(ex1.body, m1)
+        ct = ex1.content_type
+        # Step 2: break-out characters + inert custom tag.
+        m2 = _marker()
+        tag = f"{m2}x"
+        probe = f"{m2}'\"<{tag}>"
+        ex2 = await self._send(ctx, method, url, {**base_params, param: probe}, f"xss context probe {param}")
+        chars = surviving_chars(ex2.body, m2)
+        tag_parsed = "html" in ex2.content_type and BeautifulSoup(ex2.body, "lxml").find(tag) is not None
+        csp = ex2.response_headers.get("content-security-policy")
+        ctx_names = sorted({c["context"] for c in contexts})
+        fp_checks = [
+            f"content-type={ct or 'n/a'}",
+            "value reflected verbatim with unique marker (not coincidental)",
+            f"CSP present: {bool(csp)}",
+        ]
+        data = {"contexts": contexts, "surviving_chars": chars, "tag_parsed": tag_parsed,
+                "csp": csp, "probe": probe, "reflection_marker": m1}
+        ev = [ex1.id, ex2.id]
+        kind_prefix = "stored_" if method != "GET" else "reflected_"
+        if tag_parsed:
+            return [Observation(self.name, kind_prefix + "html_injection", url, method, param, STRONG,
+                                f"Injected element <{tag}> was parsed as a real HTML element in "
+                                f"context(s) {ctx_names}; < and > returned unencoded. "
+                                + ("A CSP header may limit script execution." if csp else "No CSP header."),
+                                ev, data, fp_checks)]
+        breakout = (
+            ("attribute" in " ".join(ctx_names) and (chars["dquote"] or chars["squote"]))
+            or ("script" in ctx_names and (chars["squote"] or chars["dquote"] or chars["lt"]))
+            or "attribute_event" in ctx_names or "attribute_url" in ctx_names
+        )
+        if breakout:
+            return [Observation(self.name, kind_prefix + "context_breakout", url, method, param, MEDIUM,
+                                f"Value reflected in {ctx_names} and context-breaking characters "
+                                f"{[k for k, v in chars.items() if v]} were not encoded. Exploitability "
+                                "must be verified manually in a browser.", ev, data, fp_checks)]
+        if "html" not in ct:
+            return [Observation(self.name, "reflection_non_html", url, method, param, WEAK,
+                                f"Value reflected in a non-HTML response ({ct}); browsers will not render "
+                                "it as HTML unless sniffing or a downstream client uses it unsafely.",
+                                ev, data, fp_checks)]
+        return [Observation(self.name, "reflection_encoded", url, method, param, NEGATIVE,
+                            f"Value reflected in {ctx_names} but special characters were encoded/filtered.",
+                            ev, data, fp_checks)]
+
+    # ---------- passive ----------
+    async def _passive(self, ctx: InvestigationContext) -> list[Observation]:
+        from backend import db
+        obs = []
+        rows = db.query("SELECT id,url,response_headers,response_body,request_body FROM http_exchanges "
+                        "WHERE investigation_id=? AND note='discovery'", (ctx.investigation_id,))
+        csp_missing_pages = []
+        for r in rows:
+            body = r["response_body"] or ""
+            headers = r["response_headers"] or {}
+            ct = headers.get("content-type", "")
+            if "html" in ct and "content-security-policy" not in headers:
+                csp_missing_pages.append(r["url"])
+            scripts = SCRIPT_RE.findall(body) if "html" in ct else ([body] if "javascript" in ct else [])
+            for js in scripts:
+                src = re.search(DOM_SOURCES, js)
+                sink = re.search(DOM_SINKS, js)
+                if src and sink:
+                    snippet = js[max(0, sink.start() - 120): sink.end() + 120].strip()
+                    obs.append(Observation(self.name, "dom_source_sink", r["url"], "GET", None, WEAK,
+                                           f"Script reads attacker-influenced source '{src.group(0)}' and uses "
+                                           f"sink '{sink.group(0)}'. Data flow between them is not proven.",
+                                           [r["id"]], {"snippet": snippet[:400]},
+                                           ["static pattern match only; requires manual data-flow review"]))
+            # existing query values reflected (no new input sent)
+            for k, v in parse_qsl(urlsplit(r["url"]).query):
+                if len(v) >= 4 and v in body and "html" in ct:
+                    obs.append(Observation(self.name, "existing_param_reflected", r["url"], "GET", k, WEAK,
+                                           f"Existing value of parameter '{k}' appears in the HTML response.",
+                                           [r["id"]], {}, ["value may legitimately appear elsewhere on the page"]))
+        if csp_missing_pages:
+            obs.append(Observation(self.name, "missing_csp", ctx.target["base_url"], "GET", None, WEAK,
+                                   f"{len(csp_missing_pages)} HTML page(s) without Content-Security-Policy "
+                                   "(defence-in-depth missing; not a vulnerability by itself).",
+                                   [], {"pages": csp_missing_pages[:20]}, []))
+        return obs
