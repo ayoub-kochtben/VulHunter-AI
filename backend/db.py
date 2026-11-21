@@ -58,7 +58,7 @@ JSON_COLUMNS = {
     "allowed_hosts", "allowed_path_prefixes", "excluded_paths", "test_accounts", "steps",
     "options", "rag_results", "ml_predictions", "scanner_results", "evidence",
     "related_reports", "ml_prediction", "sources", "request_headers", "response_headers",
-    "redirects", "indicators",
+    "redirects", "indicators", "llm_analysis", "summary",
 }
 BOOL_COLUMNS = {"active_testing_authorized", "is_synthetic"}
 
