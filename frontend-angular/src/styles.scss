@@ -1,0 +1,98 @@
+/* VulnHunter AI — global cybersecurity dashboard theme */
+:root {
+  --bg: #0a0e17;
+  --bg-2: #0f1626;
+  --panel: #121a2b;
+  --panel-2: #16203450;
+  --border: #223049;
+  --text: #e6edf6;
+  --muted: #8295b0;
+  --accent: #27e0b0;
+  --accent-2: #3b82f6;
+  --red: #ff4d6d;
+  --orange: #ff9f45;
+  --yellow: #ffd166;
+  --green: #35d07f;
+  --purple: #a78bfa;
+  --mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(1200px 600px at 80% -10%, #152138 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: "Segoe UI", Inter, system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+h1, h2, h3 { font-weight: 600; letter-spacing: 0.2px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+code, .mono { font-family: var(--mono); }
+
+.card {
+  background: linear-gradient(180deg, var(--panel), var(--bg-2));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+.grid { display: grid; gap: 16px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.muted { color: var(--muted); }
+.spacer { flex: 1; }
+
+label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+input, select, textarea {
+  width: 100%; background: #0c1320; border: 1px solid var(--border); color: var(--text);
+  border-radius: 8px; padding: 9px 11px; font-size: 13px; font-family: inherit;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-2); }
+textarea { resize: vertical; min-height: 60px; font-family: var(--mono); }
+
+button {
+  background: var(--accent); color: #042016; border: none; border-radius: 8px;
+  padding: 9px 16px; font-weight: 600; cursor: pointer; font-size: 13px;
+}
+button:hover { filter: brightness(1.08); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+button.danger { background: var(--red); color: #fff; }
+button.sm { padding: 5px 10px; font-size: 12px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
+tr:hover td { background: #ffffff05; }
+
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid transparent; }
+.badge.confirmed { background: #ff4d6d22; color: var(--red); border-color: #ff4d6d55; }
+.badge.potential { background: #ff9f4522; color: var(--orange); border-color: #ff9f4555; }
+.badge.false_positive { background: #8295b022; color: var(--muted); border-color: #8295b044; }
+.badge.not_detected { background: #35d07f22; color: var(--green); border-color: #35d07f55; }
+.badge.high { background: #ff4d6d22; color: var(--red); }
+.badge.medium { background: #ff9f4522; color: var(--orange); }
+.badge.low { background: #ffd16622; color: var(--yellow); }
+.badge.ok { background: #35d07f22; color: var(--green); border-color: #35d07f55; }
+.badge.off { background: #8295b022; color: var(--muted); }
+.badge.xss { background: #a78bfa22; color: var(--purple); }
+.badge.sqli { background: #3b82f622; color: var(--accent-2); }
+.badge.idor { background: #27e0b022; color: var(--accent); }
+
+.pill { font-family: var(--mono); font-size: 11px; background: #0c1320; border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; color: var(--muted); }
+.kpi { font-size: 30px; font-weight: 700; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.dot.offdot { background: var(--muted); }
+
+.scroll { max-height: 420px; overflow: auto; }
+.log { font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+.log .info { color: var(--text); }
+.log .warn { color: var(--orange); }
+.log .error { color: var(--red); }
+.bar { height: 7px; background: #0c1320; border-radius: 999px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+.empty { color: var(--muted); padding: 24px; text-align: center; }
+pre.code { background: #0c1320; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; max-height: 360px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #223049; border-radius: 6px; }
