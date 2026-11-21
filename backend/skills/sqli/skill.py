@@ -162,7 +162,7 @@ class Skill(BaseSkill):
                 ct, cf = compare(b1, t), compare(b1, f)
                 last = {"true_like_baseline": ct, "false_vs_baseline": cf}
                 true_like = ct["similarity"] >= 0.97 and t.status == b1.status
-                false_diff = cf["similarity"] < 0.9 or f.status != b1.status
+                false_diff = cf["similarity"] < 0.95 or f.status != b1.status
                 if true_like and false_diff:
                     agree += 1
             if agree == 2:
