@@ -1,0 +1,28 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">⬢</div>
+      <div>
+        <div class="brand-name">VulnHunter<span>AI</span></div>
+        <div class="brand-sub">web vuln investigation agent</div>
+      </div>
+    </div>
+    <nav>
+      @for (n of nav; track n.path) {
+        <a [routerLink]="n.path" routerLinkActive="active">
+          <span class="ic">{{ n.icon }}</span>{{ n.label }}
+        </a>
+      }
+    </nav>
+    <div class="side-foot">
+      <div class="status-line">
+        <span class="dot" [class.on]="llmOn()" [class.offdot]="llmOn() === false"></span>
+        Local LLM {{ llmOn() === null ? '…' : (llmOn() ? 'online' : 'offline') }}
+      </div>
+      <div class="warn-note">Authorized testing only</div>
+    </div>
+  </aside>
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

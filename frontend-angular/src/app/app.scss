@@ -1,0 +1,28 @@
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 248px; flex-shrink: 0; background: #0b1120cc; border-right: 1px solid var(--border);
+  padding: 18px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+}
+.brand { display: flex; gap: 11px; align-items: center; padding: 6px 8px 18px; }
+.logo { font-size: 26px; color: var(--accent); filter: drop-shadow(0 0 10px #27e0b088); }
+.brand-name { font-weight: 700; font-size: 17px; }
+.brand-name span { color: var(--accent); }
+.brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.3px; }
+nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+nav a {
+  display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 8px;
+  color: var(--muted); font-size: 13px; font-weight: 500;
+}
+nav a .ic { width: 18px; text-align: center; opacity: 0.85; }
+nav a:hover { background: #ffffff08; color: var(--text); }
+nav a.active { background: linear-gradient(90deg, #27e0b018, transparent); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
+.side-foot { border-top: 1px solid var(--border); padding-top: 12px; font-size: 11px; }
+.status-line { color: var(--muted); display: flex; align-items: center; }
+.warn-note { margin-top: 6px; color: var(--orange); font-size: 10px; letter-spacing: 0.4px; text-transform: uppercase; }
+.content { flex: 1; padding: 26px 30px; max-width: 1280px; width: 100%; }
+@media (max-width: 760px) {
+  .shell { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
+  nav { flex-direction: row; flex-wrap: wrap; }
+  .content { padding: 16px; }
+}
