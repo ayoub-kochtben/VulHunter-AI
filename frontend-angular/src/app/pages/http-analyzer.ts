@@ -8,7 +8,6 @@ import { Api, Target } from '../api.service';
   imports: [FormsModule, JsonPipe],
   template: `
   <h1>HTTP Analyzer</h1>
-  <p class="muted">Send a single scope-checked request and inspect the raw exchange.</p>
 
   <div class="card req">
     <div class="row">

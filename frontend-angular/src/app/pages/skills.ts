@@ -5,8 +5,6 @@ import { Api, Skill } from '../api.service';
   selector: 'page-skills',
   template: `
   <h1>Skills</h1>
-  <p class="muted">Three independent detection skills. Each lists the public reports & sources it was
-    built from — click a link to read the original research.</p>
   <div class="grid cols">
     @for (s of skills(); track s.name) {
       <div class="card">

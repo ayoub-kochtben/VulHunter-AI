@@ -6,7 +6,6 @@ import { Api, Investigation } from '../api.service';
   imports: [],
   template: `
   <h1>Dashboard</h1>
-  <p class="muted">Overview of investigations, findings and model status.</p>
 
   <div class="grid kpis">
     <div class="card"><div class="muted">Targets</div><div class="kpi">{{ status()?.targets ?? '—' }}</div></div>

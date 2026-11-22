@@ -8,7 +8,6 @@ import { Api, Skill, Target } from '../api.service';
   imports: [FormsModule],
   template: `
   <h1>New Investigation</h1>
-  <p class="muted">Define an authorized target and scope, then manually select one skill.</p>
 
   <div class="grid two">
     <!-- Target / scope -->
