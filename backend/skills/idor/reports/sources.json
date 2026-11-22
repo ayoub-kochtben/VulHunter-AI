@@ -6,24 +6,67 @@
     "category": "idor",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["bola", "object reference", "authorization"]
+    "indicators": ["bola", "object reference", "authorization"],
+    "note": "BOLA is the #1 API risk; basis for the owner-vs-attacker authorization test."
   },
   {
-    "title": "OWASP — Authorization Testing / Access Control",
+    "title": "OWASP — Broken Access Control",
     "url": "https://owasp.org/www-community/Broken_Access_Control",
     "source": "OWASP",
     "category": "idor",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["horizontal", "vertical", "access control"]
+    "indicators": ["horizontal", "vertical", "access control"],
+    "note": "Access-control model behind the horizontal (A-vs-B) differential."
   },
   {
-    "title": "PortSwigger Web Security Academy — Access control vulnerabilities and IDOR",
+    "title": "PortSwigger Web Security Academy — Access control & IDOR",
     "url": "https://portswigger.net/web-security/access-control/idor",
     "source": "PortSwigger",
     "category": "idor",
-    "license": "proprietary (link + attribution only)",
+    "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["idor", "object reference", "horizontal privilege"]
+    "indicators": ["idor", "object reference", "horizontal privilege"],
+    "note": "Canonical IDOR explanation; informs the reference-tampering methodology."
+  },
+  {
+    "title": "IDOR Leads to Unauthorized Deletion: How I Earned $500 in Bug Bounty",
+    "url": "https://infosecwriteups.com/idor-leads-to-unauthorized-deletion-how-i-earned-500-in-bug-bounty-335bd6a2c75d",
+    "source": "InfoSec Write-ups (Medium)",
+    "category": "idor",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["idor", "cross-account", "object id"],
+    "note": "Real cross-account object access via id tampering; the core detection pattern."
+  },
+  {
+    "title": "A Short Story of IDOR to Account Takeover",
+    "url": "https://infosecwriteups.com/a-short-story-of-idor-to-account-takeover-b36f3983ecba",
+    "source": "InfoSec Write-ups (Medium)",
+    "category": "idor",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["idor", "account takeover", "impact"],
+    "note": "IDOR escalation to ATO; informs impact/risk rating of confirmed IDOR."
+  },
+  {
+    "title": "Bug Bounty Write-up: IDOR (Insecure Direct Object References)",
+    "url": "https://medium.com/@spydernox/bugbounty-write-up-idor-insecure-direct-object-references-b1cd15ae5e3b",
+    "source": "Medium (spydernox)",
+    "category": "idor",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["idor", "methodology", "object reference"],
+    "note": "End-to-end IDOR hunting methodology; informs resource selection and markers."
+  },
+  {
+    "title": "Finding an IDOR in a User Profile API — a $15,000 Journey to Critical",
+    "url": "https://infosecwriteups.com/finding-an-idor-in-user-profile-api-a-15-000-journey-to-critical-0f05e583c00b",
+    "source": "InfoSec Write-ups (Medium)",
+    "category": "idor",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["idor", "api", "user profile", "enumeration"],
+    "note": "API IDOR with id enumeration; motivates the bounded enumeration technique."
   }
 ]

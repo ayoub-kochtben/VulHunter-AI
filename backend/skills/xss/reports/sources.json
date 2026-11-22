@@ -7,7 +7,7 @@
     "license": "CC-BY-SA",
     "is_synthetic": false,
     "indicators": ["reflected", "stored", "dom", "context", "encoding"],
-    "note": "Authoritative overview; link kept for attribution. Full-text ingestion is done by the collector respecting robots/licence."
+    "note": "Authoritative overview of XSS types and mechanisms; basis for the context-classification methodology."
   },
   {
     "title": "OWASP — Cross Site Scripting Prevention Cheat Sheet",
@@ -16,15 +16,57 @@
     "category": "xss",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["output encoding", "context", "sanitization"]
+    "indicators": ["output encoding", "context", "sanitization"],
+    "note": "Context-aware output-encoding rules used to judge exploitability and remediation."
   },
   {
     "title": "PortSwigger Web Security Academy — Cross-site scripting",
     "url": "https://portswigger.net/web-security/cross-site-scripting",
     "source": "PortSwigger",
     "category": "xss",
-    "license": "proprietary (link + attribution only)",
+    "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["reflected", "stored", "dom", "contexts", "csp"]
+    "indicators": ["reflected", "stored", "dom", "contexts", "csp"],
+    "note": "Reference for reflected/stored/DOM contexts and the break-out reasoning behind the context probe."
+  },
+  {
+    "title": "Stored XSS in Bug Bounty (write-up)",
+    "url": "https://infosecwriteups.com/stored-xss-in-bug-bounty-13c08e6f5636",
+    "source": "InfoSec Write-ups (Medium)",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["stored", "persistence", "payload"],
+    "note": "Real-world stored-XSS hunting story; informs the stored-XSS persistence + re-render check."
+  },
+  {
+    "title": "Persistent XSS (unvalidated oEmbed) at Medium.com — Jonathan Bouman",
+    "url": "https://medium.com/@jonathanbouman/stored-xss-unvalidated-embed-at-medium-com-528b0d6d4982",
+    "source": "Medium (Jonathan Bouman)",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["stored", "oembed", "sanitization bypass"],
+    "note": "Disclosed persistent XSS on a real platform; example of stored payload surviving sanitization."
+  },
+  {
+    "title": "How I Turned Self-XSS into Reflected XSS (and Bypassed the WAF)",
+    "url": "https://infosecwriteups.com/how-i-turned-self-xss-into-reflected-xss-and-bypassed-the-waf-474aad02b5e6",
+    "source": "InfoSec Write-ups (Medium)",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["reflected", "waf bypass", "context"],
+    "note": "Reflection + context break-out in practice; motivates the multi-context probe payloads."
+  },
+  {
+    "title": "From Reflected XSS to Account Takeover — Showing XSS Impact",
+    "url": "https://medium.com/a-bugz-life/from-reflected-xss-to-account-takeover-showing-xss-impact-9bc6dd35d4e6",
+    "source": "Medium (A Bug'z Life)",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["reflected", "impact", "account takeover"],
+    "note": "Illustrates real impact/escalation of a confirmed reflected XSS; informs risk rating."
   }
 ]
