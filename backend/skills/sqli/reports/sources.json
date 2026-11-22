@@ -6,7 +6,8 @@
     "category": "sqli",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["error-based", "blind", "union", "boolean", "time"]
+    "indicators": ["error-based", "blind", "union", "boolean", "time"],
+    "note": "Authoritative reference for SQLi classes; basis for the error/boolean/time detection logic."
   },
   {
     "title": "OWASP — SQL Injection Prevention Cheat Sheet",
@@ -15,15 +16,67 @@
     "category": "sqli",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["parameterized queries", "prepared statements", "input validation"]
+    "indicators": ["parameterized queries", "prepared statements", "input validation"],
+    "note": "Remediation guidance surfaced in findings."
   },
   {
     "title": "PortSwigger Web Security Academy — SQL injection",
     "url": "https://portswigger.net/web-security/sql-injection",
     "source": "PortSwigger",
     "category": "sqli",
-    "license": "proprietary (link + attribution only)",
+    "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["error-based", "boolean blind", "time blind", "dbms fingerprint"]
+    "indicators": ["error-based", "boolean blind", "time blind", "dbms fingerprint"],
+    "note": "Reference for boolean/time blind detection and DBMS fingerprinting."
+  },
+  {
+    "title": "8 High-impact Bugs and How HackerOne Customers Avoided a Breach: SQL Injection",
+    "url": "https://www.hackerone.com/security-compliance/8-high-impact-bugs-and-how-hackerone-customers-avoided-breach-sql-injection",
+    "source": "HackerOne",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["disclosed", "error-based", "sqlmap", "dbms"],
+    "note": "Walks through disclosed Hacktivity SQLi reports; real-world error-based detection and impact."
+  },
+  {
+    "title": "Bug Bounty Write-ups: Exploiting SQL Injection Vulnerability",
+    "url": "https://medium.com/sud0root/bug-bounty-writeups-exploiting-sql-injection-vulnerability-20b019553716",
+    "source": "Medium (sud0root)",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["error-based", "parameter", "detection"],
+    "note": "Practical SQLi discovery via parameter tampering; informs the per-parameter probe flow."
+  },
+  {
+    "title": "Finding My First SQL Injection on HackerOne",
+    "url": "https://infosecwriteups.com/finding-my-first-sql-injection-on-hackerone-6a031ab5aa1c",
+    "source": "InfoSec Write-ups (Medium)",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["error-based", "beginner", "parameter"],
+    "note": "Step-by-step discovery of a real SQLi; baseline/anomaly reasoning."
+  },
+  {
+    "title": "The Critical $1000 Bug: Blind SQL Injection",
+    "url": "https://infosecwriteups.com/the-critical-1000-bug-blind-sql-injection-f85d5db861ba",
+    "source": "InfoSec Write-ups (Medium)",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["blind", "boolean", "time"],
+    "note": "Blind SQLi detection without visible errors; informs the boolean-differential technique."
+  },
+  {
+    "title": "Time-based SQL Injection in a Login Form",
+    "url": "https://hackcommander.github.io/posts/2022/10/17/sql-injection-in-a-login-form",
+    "source": "hackcommander (blog)",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": ["time-based", "login", "auth bypass"],
+    "note": "Time-based SQLi on a login endpoint; informs the login auth-bypass technique."
   }
 ]
