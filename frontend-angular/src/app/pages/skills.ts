@@ -11,18 +11,12 @@ import { Api, Skill } from '../api.service';
     @for (s of skills(); track s.name) {
       <div class="card">
         <div class="row"><span class="badge {{ s.name }}">{{ s.name.toUpperCase() }}</span><b>{{ s.title }}</b></div>
-        <p class="muted">{{ s.description }}</p>
-        <div class="muted small">Techniques</div>
-        <div class="row tags">@for (t of s.techniques; track t) { <span class="pill">{{ t }}</span> }</div>
 
         <div class="muted small rep-head">Reports & sources ({{ reports(s.name).length }})</div>
         <div class="reports">
           @for (r of reports(s.name); track r.url) {
             <div class="rep">
               <a [href]="r.url" target="_blank" rel="noopener" class="rep-title">{{ r.title }} ↗</a>
-              <div class="rep-meta"><span class="pill src">{{ r.source }}</span>
-                @for (i of (r.indicators || []).slice(0,3); track i) { <span class="tagx">{{ i }}</span> }</div>
-              @if (r.note) { <div class="muted xs">{{ r.note }}</div> }
             </div>
           } @empty { <div class="muted xs">loading…</div> }
         </div>
