@@ -3,12 +3,29 @@
   "description": "Detects error-based, boolean-based and (opt-in) time-based SQL injection by observing how the application reacts to syntax-breaking and truth-value inputs. Does not read or modify data.",
   "rag_seed_query": "SQL injection error based boolean blind time based database error WAF bypass parameter",
   "requires_active": true,
-  "techniques": ["Error-based", "Boolean-based blind", "Time-based blind", "DBMS error fingerprinting"],
+  "techniques": ["Error-based", "Boolean-based blind", "Time-based blind", "DBMS error fingerprinting",
+                 "Authentication bypass (SQL/NoSQL)", "UNION column-count fingerprint (detection only)"],
   "options": {
     "max_injection_points": 20,
     "allow_form_posts": false,
     "time_based": false,
+    "auth_bypass": true,
+    "union_fingerprint": true,
+    "login_url": null,
+    "login_is_json": true,
     "extra_parameters": []
+  },
+  "login": {
+    "email_fields": ["email", "username", "user", "login", "mail"],
+    "password_fields": ["password", "pass", "pwd", "passwd"],
+    "bad_credentials": {"email": "vh_nouser_7f3a@example.invalid", "password": "vh_wrong_7f3a"},
+    "sql_bypass": ["' OR '1'='1' -- -", "' OR 1=1-- -"],
+    "nosql_operator": {"$ne": null},
+    "success_markers": ["token", "authentication", "Bearer", "set-cookie", "\"role\"", "jwt"]
+  },
+  "union": {
+    "order_by": "{v} ORDER BY {n}-- -",
+    "max_columns": 12
   },
   "probes": {
     "syntax_break": "'",

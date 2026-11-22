@@ -80,6 +80,68 @@ class Skill(BaseSkill):
             except (BudgetExceeded, InvestigationStopped) as e:
                 ctx.log("warn", f"XSS: stopping probes: {e}")
                 break
+        allow_stored = ctx.options.get("allow_stored") or ctx.target.get("environment") == "local"
+        if allow_stored:
+            try:
+                obs += await self._stored(ctx)
+            except ScopeViolation as e:
+                ctx.log("warn", f"XSS: stored test blocked: {e}")
+            except (BudgetExceeded, InvestigationStopped):
+                pass
+        else:
+            ctx.log("info", "XSS: stored test skipped (set allow_stored or use a local target; it persists data)")
+        return obs
+
+    # ---------- stored XSS ----------
+    async def _stored(self, ctx: InvestigationContext) -> list[Observation]:
+        """Submit an inert marker element through POST forms, then re-fetch render pages to see if
+        it persists AND parses as HTML. Persists data, so it is gated to local/authorized targets."""
+        forms = [f for f in ctx.discovery.forms if f.method == "POST"
+                 and any(i["type"] in ("text", "textarea", "search", "email", "url", "") for i in f.inputs)]
+        if not forms:
+            return []
+        ctx.log("info", f"XSS: stored-XSS test on {len(forms)} POST form(s) with inert markers")
+        # pages we will re-fetch to look for persistence
+        render_urls = list(dict.fromkeys(
+            [ctx.target["base_url"]] +
+            [e.url for e in ctx.discovery.endpoints if e.method == "GET"][:12]))
+        obs = []
+        for f in forms[: int(ctx.options.get("max_stored_forms", 6))]:
+            marker = _marker()
+            tag = f"{marker}s"
+            payload = f"{marker}<{tag}>"
+            data = {}
+            for i in f.inputs:
+                if i["type"] in ("submit", "button", "file"):
+                    continue
+                if i["type"] in ("text", "textarea", "search", "url", ""):
+                    data[i["name"]] = payload
+                else:
+                    data[i["name"]] = i.get("value") or ("test@example.com" if i["type"] == "email" else "1")
+            submit = await ctx.http.request("POST", f.action, data=data, active=True, note="xss stored submit")
+            # Look for persistence in the submit response and across render pages.
+            pages = [(f.action, submit)]
+            for u in render_urls:
+                if u == f.action:
+                    continue
+                pages.append((u, await ctx.http.request("GET", u, note="xss stored render")))
+            for url, ex in pages:
+                if ex.error or marker not in ex.body:
+                    continue
+                parsed = "html" in ex.content_type and BeautifulSoup(ex.body, "lxml").find(tag) is not None
+                where = "the submitted page" if url == f.action else url
+                if parsed:
+                    obs.append(Observation(self.name, "stored_html_injection", url, "GET", None, STRONG,
+                                           f"An inert element submitted via {f.action} persists and is "
+                                           f"parsed as real HTML when rendering {where}. Stored XSS.",
+                                           [submit.id, ex.id], {"form": f.action, "render": url},
+                                           ["unique marker element parsed as HTML after a separate fetch",
+                                            "data persisted server-side between request and render"]))
+                    break
+                else:
+                    obs.append(Observation(self.name, "stored_reflection_encoded", url, "GET", None, NEGATIVE,
+                                           f"Marker submitted via {f.action} persists on {where} but is "
+                                           "encoded/escaped (stored safely).", [submit.id, ex.id], {}, []))
         return obs
 
     # ---------- injection points ----------

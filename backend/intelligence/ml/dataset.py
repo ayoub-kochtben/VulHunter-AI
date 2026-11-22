@@ -36,6 +36,10 @@ _SQLI = [
     "syntax_server_error GET /item param=id: quote changes status 200 to 500 with no sql text",
     "postgresql syntax error at or near returned after appending a single quote to the parameter",
     "mysql unclosed quotation mark error disappears when quote is balanced",
+    "auth_bypass_sql POST /rest/user/login param=email: SQL tautology yields authenticated token response",
+    "auth_bypass_nosql POST /login param=email: NoSQL operator object returns authentication token for first user",
+    "union_column_count GET /item param=id: ORDER BY accepted up to 3 then errors, query exposes 3 columns",
+    "login bypass: wrong credentials rejected but OR 1=1 identifier returns a session token",
 ]
 _IDOR = [
     "authz_bypass GET /orders/1001: attacker account received owner object, body similarity 0.98, status 200",
@@ -44,6 +48,8 @@ _IDOR = [
     "horizontal access another user's document returned by changing numeric id",
     "bola api endpoint returns object for non-owner session with success status",
     "account parameter lets a second test user read the first user's private resource",
+    "idor_enumeration GET /rest/basket/6: adjacent object ids return object-shaped responses to non-owner",
+    "enumerable object reference: ids near the owned id are accessible as the attacker account",
 ]
 _NORMAL = [
     "request GET /index.html status 200 standard html page no reflection no error",

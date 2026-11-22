@@ -70,6 +70,13 @@ class Skill(BaseSkill):
             except (BudgetExceeded, InvestigationStopped) as e:
                 ctx.log("warn", f"SQLi: stopping: {e}")
                 break
+        if ctx.options.get("auth_bypass", True):
+            try:
+                obs += await self._auth_bypass(ctx)
+            except ScopeViolation as e:
+                ctx.log("warn", f"SQLi: login test blocked: {e}")
+            except (BudgetExceeded, InvestigationStopped):
+                pass
         return obs
 
     def _points(self, ctx):
@@ -113,11 +120,16 @@ class Skill(BaseSkill):
             return out
         base_errors = sql_errors(b1.body)
 
-        out += await self._error_based(ctx, method, url, param, base, v, b1, base_errors, brk, balanced)
-        out += await self._boolean_based(ctx, method, url, param, base, v, b1, numeric,
-                                         t_tpl, f_tpl, t_num, f_num)
+        err_obs = await self._error_based(ctx, method, url, param, base, v, b1, base_errors, brk, balanced)
+        bool_obs = await self._boolean_based(ctx, method, url, param, base, v, b1, numeric,
+                                             t_tpl, f_tpl, t_num, f_num)
+        out += err_obs + bool_obs
         if ctx.options.get("time_based"):
             out += await self._time_based(ctx, method, url, param, base, v, b1, delay_tpl, delay_s)
+        # UNION column-count fingerprint only when the param already looks injectable (keeps it quiet).
+        injectable = any(o.strength in (STRONG, MEDIUM) for o in err_obs + bool_obs)
+        if injectable and ctx.options.get("union_fingerprint", True):
+            out += await self._union_fingerprint(ctx, method, url, param, base, v, b1)
         return out
 
     async def _error_based(self, ctx, method, url, param, base, v, b1, base_errors, brk, balanced):
@@ -191,6 +203,111 @@ class Skill(BaseSkill):
                                         [b1.id, t.id, confirm.id], {"dbms": dbms, "delay_s": delay_s},
                                         ["delay reproduced", "baseline timing well below threshold"])]
         return []
+
+    async def _union_fingerprint(self, ctx, method, url, param, base, v, b1):
+        """Determine the query's column count via ORDER BY probing. Detection/fingerprint only:
+        it reveals the column count, it does NOT read any table data."""
+        cfg = self.meta["rules"].get("union", {})
+        tpl, maxc = cfg.get("order_by", "{v} ORDER BY {n}-- -"), int(cfg.get("max_columns", 12))
+        base_errors = set(e[0] for e in sql_errors(b1.body))
+        last_ok, first_break, ev = 0, None, [b1.id]
+        for n in range(1, maxc + 1):
+            ex = await self._send(ctx, method, url, {**base, param: tpl.format(v=v, n=n)},
+                                  f"sqli order-by {param} n={n}")
+            if ex.error:
+                break
+            ev.append(ex.id)
+            errored = bool([e for e in sql_errors(ex.body) if e[0] not in base_errors]) or \
+                (ex.status and b1.status and ex.status >= 500 > b1.status)
+            if errored:
+                first_break = n
+                break
+            last_ok = n
+        if first_break and last_ok >= 1:
+            return [Observation(self.name, "union_column_count", url, method, param, MEDIUM,
+                                f"ORDER BY probing succeeds up to {last_ok} and breaks at column "
+                                f"{first_break}, indicating the query exposes {last_ok} column(s) to "
+                                "the injection point. (Column count only; no data was extracted.)",
+                                ev, {"columns": last_ok, "break_at": first_break},
+                                ["ORDER BY n accepted then rejected at n+1, consistent with real column count"])]
+        return []
+
+    def _login_endpoints(self, ctx):
+        """Return [(url, is_json, email_field, password_field)] for login-like endpoints."""
+        cfg = self.meta["rules"]["login"]
+        ef, pf = cfg["email_fields"], cfg["password_fields"]
+        out = []
+        if ctx.options.get("login_url"):
+            out.append((ctx.options["login_url"], bool(ctx.options.get("login_is_json", True)),
+                        ef[0], pf[0]))
+        for f in ctx.discovery.forms:
+            names = {i["name"].lower(): i["name"] for i in f.inputs}
+            has_pw = any(i["type"] == "password" for i in f.inputs) or any(p in names for p in pf)
+            if not has_pw:
+                continue
+            e_field = next((names[x] for x in ef if x in names), None)
+            p_field = next((names[x] for x in pf if x in names),
+                           next((i["name"] for i in f.inputs if i["type"] == "password"), None))
+            if e_field and p_field:
+                out.append((f.action, False, e_field, p_field))
+        # de-dupe by url
+        return list({u: (u, j, e, p) for (u, j, e, p) in out}.values())
+
+    async def _login_request(self, ctx, url, is_json, payload):
+        if is_json:
+            return await ctx.http.request("POST", url, json_body=payload, active=True, note="sqli login")
+        return await ctx.http.request("POST", url, data=payload, active=True, note="sqli login")
+
+    @staticmethod
+    def _login_success(ex, markers) -> bool:
+        if ex.error or ex.status is None:
+            return False
+        body = ex.body.lower()
+        hdrs = " ".join(f"{k}:{v}" for k, v in ex.response_headers.items()).lower()
+        if ex.status in (401, 403):
+            return False
+        return any(m.lower() in body or m.lower() in hdrs for m in markers)
+
+    async def _auth_bypass(self, ctx):
+        """Detect SQL/NoSQL authentication bypass on login endpoints using a wrong-credentials
+        baseline and tautology/operator payloads. Flags only a clear auth-success differential."""
+        cfg = self.meta["rules"]["login"]
+        endpoints = self._login_endpoints(ctx)
+        if not endpoints:
+            return []
+        ctx.log("info", f"SQLi: testing {len(endpoints)} login endpoint(s) for auth bypass (SQL/NoSQL)")
+        obs = []
+        bad = cfg["bad_credentials"]
+        markers = cfg["success_markers"]
+        for url, is_json, ef, pf in endpoints[:3]:
+            baseline = await self._login_request(ctx, url, is_json, {ef: bad["email"], pf: bad["password"]})
+            if self._login_success(baseline, markers):
+                continue  # wrong creds already "succeed" -> endpoint not a reliable oracle
+            # SQL tautology in the identifier field
+            for payload in cfg["sql_bypass"]:
+                ex = await self._login_request(ctx, url, is_json, {ef: payload, pf: bad["password"]})
+                if self._login_success(ex, markers):
+                    obs.append(Observation(self.name, "auth_bypass_sql", url, "POST", ef, STRONG,
+                                           "A SQL tautology in the login identifier field yields an "
+                                           "authenticated response (success markers present) while valid-"
+                                           "format wrong credentials are rejected. SQL authentication bypass.",
+                                           [baseline.id, ex.id], {"kind": "sql"},
+                                           ["wrong credentials rejected at baseline",
+                                            "tautology payload produced an authenticated response"]))
+                    break
+            # NoSQL operator injection (JSON bodies)
+            if is_json:
+                op = cfg["nosql_operator"]
+                ex = await self._login_request(ctx, url, is_json, {ef: op, pf: op})
+                if self._login_success(ex, markers):
+                    obs.append(Observation(self.name, "auth_bypass_nosql", url, "POST", ef, STRONG,
+                                           "A NoSQL operator object ({\"$ne\": null}) in the login fields "
+                                           "yields an authenticated response while wrong credentials are "
+                                           "rejected. NoSQL authentication bypass (operator injection).",
+                                           [baseline.id, ex.id], {"kind": "nosql"},
+                                           ["wrong credentials rejected at baseline",
+                                            "operator payload produced an authenticated response"]))
+        return obs
 
     def _passive(self, ctx: InvestigationContext):
         from backend import db

@@ -4,12 +4,13 @@
   "rag_seed_query": "cross-site scripting XSS reflected stored DOM HTML context encoding bypass filter",
   "requires_active": true,
   "techniques": ["Reflected XSS", "Stored XSS", "DOM-based XSS", "Context analysis", "Encoding/sanitization review"],
-  "techniques_note": "Stored XSS is only attempted against local labs when allow_stored is set, because it persists data.",
+  "techniques_note": "Stored XSS runs automatically on local targets, or elsewhere when allow_stored is set, because it persists data.",
   "options": {
     "max_injection_points": 25,
     "allow_form_posts": false,
     "extra_parameters": [],
-    "allow_stored": false
+    "allow_stored": false,
+    "max_stored_forms": 6
   },
   "evidence_requirements": {
     "strong": "An injected inert element is parsed as a real HTML node (verified by re-parsing the response), i.e. < and > are returned unencoded in an HTML context.",
