@@ -28,10 +28,6 @@ import { Api, Skill, Target } from '../api.service';
         <div style="flex:1"><label>Rate limit (req/s)</label><input type="number" [(ngModel)]="form.rate_limit_rps"></div>
         <div style="flex:1"><label>Max requests</label><input type="number" [(ngModel)]="form.max_requests"></div>
       </div>
-      <label>Authorization note <span class="muted">— who authorized this test (optional)</span></label>
-      <textarea [(ngModel)]="form.authorization_note"
-                placeholder="e.g. Local lab I own · or: PortSwigger lab I'm solving · or: HackerOne program 'acme', target in scope"></textarea>
-      <label class="chk"><input type="checkbox" [(ngModel)]="form.active_testing_authorized"> I authorize active testing (sends probes)</label>
     </div>
 
     <!-- Skill + mode -->
@@ -48,7 +44,7 @@ import { Api, Skill, Target } from '../api.service';
 
       <h2 style="margin-top:18px">3 · Mode & options</h2>
       <label class="chk"><input type="radio" name="mode" value="passive" [(ngModel)]="mode"> Passive (observe only)</label>
-      <label class="chk"><input type="radio" name="mode" value="active" [(ngModel)]="mode"> Active (send probes — requires authorization)</label>
+      <label class="chk"><input type="radio" name="mode" value="active" [(ngModel)]="mode"> Active (send probes)</label>
 
       @if (skill==='idor') {
         <label>IDOR owned resources (one URL per line; use #marker to assert a private string)</label>
