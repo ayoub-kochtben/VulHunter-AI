@@ -9,7 +9,6 @@ import { Api, Investigation } from '../api.service';
   template: `
   @if (!id()) {
     <h1>Reports</h1>
-    <p class="muted">Select an investigation to view its detailed, evidence-based report.</p>
     <div class="card">
       @if (list().length) {
         <table>
@@ -83,9 +82,6 @@ import { Api, Investigation } from '../api.service';
       </div>
     </div>
 
-    <div class="card">
-      <div class="muted small">{{ r.disclaimer }}</div>
-    </div>
   }
   `,
   styles: [`
