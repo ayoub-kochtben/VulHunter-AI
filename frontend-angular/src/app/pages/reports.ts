@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Api, Investigation } from '../api.service';
 
@@ -17,7 +17,17 @@ import { Api, Investigation } from '../api.service';
             <tr><td><span class="badge {{ i.skill }}">{{ i.skill.toUpperCase() }}</span></td>
               <td>{{ i.status }}</td><td>{{ i.summary?.confirmed ?? 0 }}</td><td>{{ i.summary?.potential ?? 0 }}</td>
               <td class="muted">{{ i.created_at | date:'short' }}</td>
-              <td><a [routerLink]="['/reports', i.id]">open →</a></td></tr>
+              <td class="actions">
+                <a [routerLink]="['/reports', i.id]">open →</a>
+                @if (pendingDel() === i.id) {
+                  <span class="confirm">Delete?
+                    <button class="danger sm" [disabled]="busy()" (click)="del(i.id)">yes</button>
+                    <button class="ghost sm" (click)="pendingDel.set(null)">no</button>
+                  </span>
+                } @else {
+                  <button class="ghost sm del" title="Delete report" (click)="pendingDel.set(i.id)">🗑</button>
+                }
+              </td></tr>
           }</tbody>
         </table>
       } @else { <div class="empty">No investigations yet.</div> }
@@ -28,6 +38,14 @@ import { Api, Investigation } from '../api.service';
       <h1 style="margin:0">Investigation Report</h1><div class="spacer"></div>
       <a [href]="pdfUrl()" target="_blank"><button class="ghost sm">⤓ PDF</button></a>
       <button class="ghost sm" (click)="copyJson()">⧉ JSON</button>
+      @if (pendingDel() === id()) {
+        <span class="confirm">Delete this report?
+          <button class="danger sm" [disabled]="busy()" (click)="del(id()!)">yes</button>
+          <button class="ghost sm" (click)="pendingDel.set(null)">no</button>
+        </span>
+      } @else {
+        <button class="ghost sm del" (click)="pendingDel.set(id())">🗑 Delete</button>
+      }
     </div>
 
     <div class="card">
@@ -97,20 +115,42 @@ import { Api, Investigation } from '../api.service';
     .rag { border-bottom: 1px solid var(--border); padding: 8px 0; }
     .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 320px; }
     .small { font-size: 12px; }
+    .actions { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+    .confirm { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    button.danger { background: #c0392b; border-color: #c0392b; color: #fff; }
+    button.danger:hover { background: #e74c3c; }
+    .del { opacity: .7; }
+    .del:hover { opacity: 1; }
     @media (max-width:760px){ .meta{grid-template-columns:1fr 1fr;} .two{grid-template-columns:1fr;} }
   `],
 })
 export class ReportsPage {
   private api = inject(Api);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   id = signal<string | null>(null);
   rep = signal<any>(null);
   list = signal<Investigation[]>([]);
+  pendingDel = signal<string | null>(null);
+  busy = signal(false);
   constructor() {
     this.route.paramMap.subscribe(p => {
       const id = p.get('id'); this.id.set(id);
+      this.pendingDel.set(null);
       if (id) this.api.report(id).subscribe(r => this.rep.set(r));
       else this.api.investigations().subscribe(x => this.list.set(x));
+    });
+  }
+  del(id: string) {
+    this.busy.set(true);
+    this.api.deleteInvestigation(id).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.pendingDel.set(null);
+        if (this.id()) this.router.navigate(['/reports']);
+        else this.list.update(l => l.filter(i => i.id !== id));
+      },
+      error: () => { this.busy.set(false); this.pendingDel.set(null); },
     });
   }
   pdfUrl() { return this.api.reportPdfUrl(this.id()!); }

@@ -1,13 +1,45 @@
 [
   {
-    "title": "OWASP — Insecure Direct Object References / Broken Object Level Authorization",
-    "url": "https://owasp.org/www-project-api-security/",
-    "source": "OWASP API Security Project",
+    "title": "PortSwigger — Insecure direct object references (IDOR)",
+    "url": "https://portswigger.net/web-security/access-control/idor",
+    "source": "PortSwigger",
     "category": "idor",
-    "license": "CC-BY-SA",
+    "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["bola", "object reference", "authorization"],
-    "note": "BOLA is the #1 API risk; basis for the owner-vs-attacker authorization test."
+    "indicators": [
+      "idor",
+      "sequential id",
+      "ownership"
+    ],
+    "note": "Canonical IDOR reference; basis for the cross-account access check."
+  },
+  {
+    "title": "PortSwigger — Access control vulnerabilities",
+    "url": "https://portswigger.net/web-security/access-control",
+    "source": "PortSwigger",
+    "category": "idor",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "access control",
+      "authorization",
+      "bola"
+    ],
+    "note": "Broader access-control model behind IDOR testing."
+  },
+  {
+    "title": "PortSwigger — All labs (Access control)",
+    "url": "https://portswigger.net/web-security/all-labs",
+    "source": "PortSwigger",
+    "category": "idor",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "labs",
+      "practice",
+      "authorized"
+    ],
+    "note": "Index of authorized access-control practice labs."
   },
   {
     "title": "OWASP — Broken Access Control",
@@ -16,57 +48,402 @@
     "category": "idor",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["horizontal", "vertical", "access control"],
-    "note": "Access-control model behind the horizontal (A-vs-B) differential."
+    "indicators": [
+      "access control",
+      "authorization"
+    ],
+    "note": "Overview of broken access control, the class IDOR belongs to."
   },
   {
-    "title": "PortSwigger Web Security Academy — Access control & IDOR",
-    "url": "https://portswigger.net/web-security/access-control/idor",
-    "source": "PortSwigger",
+    "title": "OWASP Top 10 — A01:2021 Broken Access Control",
+    "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/",
+    "source": "OWASP Top 10",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "top10",
+      "a01",
+      "access control"
+    ],
+    "note": "IDOR/BOLA sits under A01 Broken Access Control."
+  },
+  {
+    "title": "OWASP — Authorization Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+    "source": "OWASP Cheat Sheet Series",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "authorization",
+      "per-object",
+      "deny by default"
+    ],
+    "note": "Remediation guidance: enforce per-object authorization server-side."
+  },
+  {
+    "title": "OWASP — Insecure Direct Object Reference Prevention Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html",
+    "source": "OWASP Cheat Sheet Series",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "idor",
+      "indirect reference",
+      "mapping"
+    ],
+    "note": "IDOR-specific prevention patterns."
+  },
+  {
+    "title": "OWASP WSTG — Testing for IDOR",
+    "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/04-Testing_for_Insecure_Direct_Object_References",
+    "source": "OWASP WSTG",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "testing",
+      "idor",
+      "methodology"
+    ],
+    "note": "Formal test procedure for IDOR."
+  },
+  {
+    "title": "OWASP API Security Project",
+    "url": "https://owasp.org/www-project-api-security/",
+    "source": "OWASP API Security",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "api",
+      "bola",
+      "bfla"
+    ],
+    "note": "Umbrella project for API authorization risks (BOLA/BFLA)."
+  },
+  {
+    "title": "OWASP API1:2023 — Broken Object Level Authorization",
+    "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+    "source": "OWASP API Top 10 (2023)",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "bola",
+      "object level",
+      "api"
+    ],
+    "note": "BOLA is the API form of IDOR; core to cross-account checks."
+  },
+  {
+    "title": "OWASP API3:2023 — Broken Object Property Level Authorization",
+    "url": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/",
+    "source": "OWASP API Top 10 (2023)",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "bopla",
+      "property",
+      "mass assignment"
+    ],
+    "note": "Property-level authorization failures related to IDOR."
+  },
+  {
+    "title": "OWASP API5:2023 — Broken Function Level Authorization",
+    "url": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/",
+    "source": "OWASP API Top 10 (2023)",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "bfla",
+      "function level",
+      "privilege"
+    ],
+    "note": "Function-level access-control failures adjacent to IDOR."
+  },
+  {
+    "title": "MITRE CWE-639 — Authorization Bypass Through User-Controlled Key",
+    "url": "https://cwe.mitre.org/data/definitions/639.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-639",
+      "user-controlled key"
+    ],
+    "note": "Canonical weakness classification for IDOR."
+  },
+  {
+    "title": "MITRE CWE-284 — Improper Access Control",
+    "url": "https://cwe.mitre.org/data/definitions/284.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-284",
+      "access control"
+    ],
+    "note": "Parent weakness for access-control failures."
+  },
+  {
+    "title": "MITRE CWE-285 — Improper Authorization",
+    "url": "https://cwe.mitre.org/data/definitions/285.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-285",
+      "authorization"
+    ],
+    "note": "Authorization not enforced for a resource."
+  },
+  {
+    "title": "MITRE CWE-862 — Missing Authorization",
+    "url": "https://cwe.mitre.org/data/definitions/862.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-862",
+      "missing check"
+    ],
+    "note": "No authorization check performed at all."
+  },
+  {
+    "title": "MITRE CWE-863 — Incorrect Authorization",
+    "url": "https://cwe.mitre.org/data/definitions/863.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-863",
+      "incorrect check"
+    ],
+    "note": "Authorization performed but logic is wrong."
+  },
+  {
+    "title": "MITRE CWE-566 — Authorization Bypass Through User-Controlled SQL Primary Key",
+    "url": "https://cwe.mitre.org/data/definitions/566.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-566",
+      "primary key"
+    ],
+    "note": "IDOR variant via a user-controlled DB key."
+  },
+  {
+    "title": "MITRE CAPEC-180 — Exploiting Incorrectly Configured Access Control Security Levels",
+    "url": "https://capec.mitre.org/data/definitions/180.html",
+    "source": "MITRE CAPEC",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-180",
+      "access control"
+    ],
+    "note": "Attack pattern for access-control misconfiguration."
+  },
+  {
+    "title": "MITRE CAPEC-1 — Accessing Functionality Not Properly Constrained by ACLs",
+    "url": "https://capec.mitre.org/data/definitions/1.html",
+    "source": "MITRE CAPEC",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-1",
+      "acl",
+      "function"
+    ],
+    "note": "Attack pattern for unconstrained functionality."
+  },
+  {
+    "title": "HackTricks — IDOR",
+    "url": "https://book.hacktricks.xyz/pentesting-web/idor",
+    "source": "HackTricks",
     "category": "idor",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["idor", "object reference", "horizontal privilege"],
-    "note": "Canonical IDOR explanation; informs the reference-tampering methodology."
+    "indicators": [
+      "idor",
+      "enumeration",
+      "api"
+    ],
+    "note": "Practical IDOR enumeration and testing notes."
   },
   {
-    "title": "IDOR Leads to Unauthorized Deletion: How I Earned $500 in Bug Bounty",
-    "url": "https://infosecwriteups.com/idor-leads-to-unauthorized-deletion-how-i-earned-500-in-bug-bounty-335bd6a2c75d",
-    "source": "InfoSec Write-ups (Medium)",
+    "title": "Imperva — Insecure Direct Object Reference (IDOR)",
+    "url": "https://www.imperva.com/learn/application-security/insecure-direct-object-reference-idor/",
+    "source": "Imperva",
     "category": "idor",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["idor", "cross-account", "object id"],
-    "note": "Real cross-account object access via id tampering; the core detection pattern."
+    "indicators": [
+      "idor",
+      "mitigation"
+    ],
+    "note": "Vendor explainer for impact/mitigation framing."
   },
   {
-    "title": "A Short Story of IDOR to Account Takeover",
-    "url": "https://infosecwriteups.com/a-short-story-of-idor-to-account-takeover-b36f3983ecba",
-    "source": "InfoSec Write-ups (Medium)",
+    "title": "Cloudflare — IDOR (Insecure direct object reference)",
+    "url": "https://www.cloudflare.com/learning/security/threats/idor/",
+    "source": "Cloudflare Learning",
     "category": "idor",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["idor", "account takeover", "impact"],
-    "note": "IDOR escalation to ATO; informs impact/risk rating of confirmed IDOR."
+    "indicators": [
+      "idor",
+      "overview"
+    ],
+    "note": "Vendor explainer on IDOR at the edge."
   },
   {
-    "title": "Bug Bounty Write-up: IDOR (Insecure Direct Object References)",
-    "url": "https://medium.com/@spydernox/bugbounty-write-up-idor-insecure-direct-object-references-b1cd15ae5e3b",
-    "source": "Medium (spydernox)",
+    "title": "OWASP API1:2019 — Broken Object Level Authorization",
+    "url": "https://owasp.org/API-Security/editions/2019/en/0xa1-broken-object-level-authorization/",
+    "source": "OWASP API Top 10 (2019)",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "bola",
+      "2019",
+      "api"
+    ],
+    "note": "Original 2019 BOLA entry (historical reference)."
+  },
+  {
+    "title": "MITRE CWE-200 — Exposure of Sensitive Information",
+    "url": "https://cwe.mitre.org/data/definitions/200.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-200",
+      "disclosure"
+    ],
+    "note": "Common impact of IDOR: sensitive-data exposure."
+  },
+  {
+    "title": "MITRE CWE-201 — Insertion of Sensitive Information Into Sent Data",
+    "url": "https://cwe.mitre.org/data/definitions/201.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-201",
+      "disclosure"
+    ],
+    "note": "Related disclosure weakness in responses."
+  },
+  {
+    "title": "Microsoft Learn — Broken Access Control",
+    "url": "https://learn.microsoft.com/en-us/training/modules/describe-basic-cybersecurity-threats-attacks-mitigations/",
+    "source": "Microsoft Learn",
     "category": "idor",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["idor", "methodology", "object reference"],
-    "note": "End-to-end IDOR hunting methodology; informs resource selection and markers."
+    "indicators": [
+      "access control",
+      "training"
+    ],
+    "note": "Training overview covering access-control failures."
   },
   {
-    "title": "Finding an IDOR in a User Profile API — a $15,000 Journey to Critical",
-    "url": "https://infosecwriteups.com/finding-an-idor-in-user-profile-api-a-15-000-journey-to-critical-0f05e583c00b",
-    "source": "InfoSec Write-ups (Medium)",
+    "title": "PentesterLab — Access control exercises",
+    "url": "https://pentesterlab.com/exercises",
+    "source": "PentesterLab",
     "category": "idor",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["idor", "api", "user profile", "enumeration"],
-    "note": "API IDOR with id enumeration; motivates the bounded enumeration technique."
+    "indicators": [
+      "labs",
+      "access control",
+      "practice"
+    ],
+    "note": "Authorized practice exercises for access control/IDOR."
+  },
+  {
+    "title": "OWASP API2:2023 — Broken Authentication",
+    "url": "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/",
+    "source": "OWASP API Top 10 (2023)",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "api",
+      "authentication",
+      "authorization"
+    ],
+    "note": "Authentication failures that compound BOLA/IDOR risk in APIs."
+  },
+  {
+    "title": "OWASP API Security Top 10 (2023) — index",
+    "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+    "source": "OWASP API Top 10 (2023)",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "api",
+      "top10",
+      "index"
+    ],
+    "note": "Index of the 2023 API Top 10, where BOLA/BFLA are ranked."
+  },
+  {
+    "title": "OWASP WSTG — Testing for Bypassing Authorization Schema",
+    "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/05-Authorization_Testing/02-Testing_for_Bypassing_Authorization_Schema",
+    "source": "OWASP WSTG",
+    "category": "idor",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "testing",
+      "authorization",
+      "bypass"
+    ],
+    "note": "Procedure for proving authorization can be bypassed (adjacent to IDOR)."
+  },
+  {
+    "title": "MITRE CWE-732 — Incorrect Permission Assignment for Critical Resource",
+    "url": "https://cwe.mitre.org/data/definitions/732.html",
+    "source": "MITRE CWE",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-732",
+      "permissions"
+    ],
+    "note": "Permission-assignment weakness enabling unauthorized object access."
+  },
+  {
+    "title": "MITRE CAPEC-122 — Privilege Abuse",
+    "url": "https://capec.mitre.org/data/definitions/122.html",
+    "source": "MITRE CAPEC",
+    "category": "idor",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-122",
+      "privilege"
+    ],
+    "note": "Attack pattern for abusing granted privileges to reach others' objects."
   }
 ]

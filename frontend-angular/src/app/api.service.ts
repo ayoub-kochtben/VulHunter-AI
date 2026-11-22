@@ -48,6 +48,7 @@ export class Api {
   investigationStatus(id: string): Observable<any> { return this.http.get(`${this.base}/investigations/${id}/status`); }
   startInvestigation(body: any): Observable<any> { return this.http.post(`${this.base}/investigations`, body); }
   stopInvestigation(id: string): Observable<any> { return this.http.post(`${this.base}/investigations/${id}/stop`, {}); }
+  deleteInvestigation(id: string): Observable<any> { return this.http.delete(`${this.base}/investigations/${id}`); }
   findings(id: string): Observable<Finding[]> { return this.http.get<Finding[]>(`${this.base}/investigations/${id}/findings`); }
   exchanges(id: string): Observable<any[]> { return this.http.get<any[]>(`${this.base}/investigations/${id}/exchanges`); }
 

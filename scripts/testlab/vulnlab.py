@@ -8,6 +8,7 @@ Run:  python -m scripts.testlab.vulnlab  [port]
 from __future__ import annotations
 
 import html
+import re
 import sqlite3
 import sys
 import time
@@ -20,6 +21,12 @@ ORDERS = {
     "1002": {"owner": "bob", "item": "Phone", "secret": "secret_bob_order_1002"},
 }
 SESSIONS = {"alice-token": "alice", "bob-token": "bob"}
+
+# Stored-XSS blog comments. Comments are rendered UNENCODED on /blog (the bug). A provided
+# "website" must be a valid http(s) URL or the comment is rejected (400) — this mirrors a real
+# comment form and ensures the scanner must inject its marker into the free-text fields, not the
+# URL field, for the submission to be accepted.
+COMMENTS: list[dict] = []
 
 
 def _db():
@@ -60,8 +67,22 @@ class H(BaseHTTPRequestHandler):
         if path == "/":
             return self._send(200, "<html><body><h1>VulnLab</h1>"
                 "<a href='/search?q=hello'>search</a> <a href='/item?id=1'>item</a> "
-                "<a href='/safe?q=hi'>safe</a> <a href='/orders/1001'>order</a>"
+                "<a href='/safe?q=hi'>safe</a> <a href='/orders/1001'>order</a> "
+                "<a href='/blog'>blog</a>"
                 "<form action='/search' method='get'><input name='q'></form></body></html>")
+
+        # Stored XSS: comments rendered UNENCODED on a separate GET render page.
+        if path == "/blog":
+            items = "".join(
+                f"<div class='comment'><b>{c['name']}</b>: {c['comment']}</div>"
+                for c in COMMENTS)
+            form = ("<form action='/comment' method='post'>"
+                    "<textarea name='comment'></textarea>"
+                    "<input type='text' name='name'>"
+                    "<input type='text' pattern='(http:|https:).+' name='website'>"
+                    "<input type='hidden' name='postId' value='1'>"
+                    "<button type='submit'>Post comment</button></form>")
+            return self._send(200, f"<html><body><h1>Blog</h1>{items}{form}</body></html>")
 
         # Reflected XSS: q echoed unescaped
         if path == "/search":
@@ -111,6 +132,24 @@ class H(BaseHTTPRequestHandler):
                 return self._send(403, "<html><body>forbidden</body></html>")
             return self._send(200, f"<html><body>Order {oid}: {order['item']} "
                                    f"[{order['secret']}]</body></html>")
+
+        return self._send(404, "<html><body>not found</body></html>")
+
+    def do_POST(self):
+        u = urlsplit(self.path)
+        length = int(self.headers.get("Content-Length", 0) or 0)
+        body = self.rfile.read(length).decode("utf-8", "replace") if length else ""
+        form = parse_qs(body, keep_blank_values=True)
+
+        # Store a blog comment. A non-empty website must be a valid http(s) URL, else reject.
+        if u.path == "/comment":
+            website = form.get("website", [""])[0]
+            if website and not re.match(r"^https?://[^\s<>\"']+$", website):
+                return self._send(400, "<html><body>invalid website URL</body></html>")
+            COMMENTS.append({"name": form.get("name", ["anon"])[0],
+                             "comment": form.get("comment", [""])[0],
+                             "website": website})
+            return self._send(302, "", headers={"Location": "/blog"})
 
         return self._send(404, "<html><body>not found</body></html>")
 
