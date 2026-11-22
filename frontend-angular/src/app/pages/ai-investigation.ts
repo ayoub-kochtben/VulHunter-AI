@@ -28,7 +28,7 @@ import { Api, Finding, Investigation } from '../api.service';
     </div>
   } @else if (inv(); as v) {
     <div class="row head">
-      <a routerLink="/investigations" class="muted">← all</a>
+      <a routerLink="/reports" class="muted">← all</a>
       <h1 style="margin:0">{{ v.skill.toUpperCase() }} investigation</h1>
       <span class="badge {{ v.skill }}">{{ v.mode }}</span>
       <span class="badge" [class.ok]="v.status==='completed'" [class.off]="v.status!=='completed'">{{ v.status }}</span>

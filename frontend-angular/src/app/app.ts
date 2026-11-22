@@ -16,9 +16,6 @@ export class App {
     { path: '/new', label: 'New Investigation', icon: '＋' },
     { path: '/skills', label: 'Skills', icon: '◈' },
     { path: '/http', label: 'HTTP Analyzer', icon: '⇄' },
-    { path: '/investigations', label: 'AI Investigation', icon: '◉' },
-    { path: '/findings', label: 'Findings', icon: '⚑' },
-    { path: '/intel', label: 'Bug Bounty Intel', icon: '◎' },
     { path: '/reports', label: 'Reports', icon: '▤' },
   ];
   constructor() {
