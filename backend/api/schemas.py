@@ -51,7 +51,6 @@ class HttpProbe(BaseModel):
     url: str
     params: dict[str, str] = {}
     data: dict[str, str] | None = None
-    active: bool = False
 
 
 class RagQuery(BaseModel):
