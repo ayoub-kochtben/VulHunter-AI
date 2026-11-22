@@ -82,7 +82,7 @@ def _best_status(observations: list[Observation]) -> tuple[str, float]:
 
 
 def correlate(category: str, observations: list[Observation], *, rag: list[dict],
-              ml_by_text: dict[str, dict], zap: list[dict] | None = None,
+              zap: list[dict] | None = None,
               llm: dict | None = None, semgrep: list[dict] | None = None,
               evidence_index: dict[str, dict] | None = None) -> list[Finding]:
     zap = zap or []
@@ -108,15 +108,6 @@ def correlate(category: str, observations: list[Observation], *, rag: list[dict]
                              "false_positive_checks": o.false_positive_checks,
                              "exchanges": [evidence_index.get(i) for i in o.evidence_ids
                                            if i in evidence_index]})
-
-        # ---- ML (hint) ----
-        ml_pred = None
-        for o in positive:
-            m = ml_by_text.get(o.text)
-            if m:
-                ml_pred = m
-                sources.append("ml_classifier")
-                break
 
         # ---- ZAP (reviewed) ----
         zap_hits = [z for z in zap if z.get("category") == category and
@@ -166,7 +157,7 @@ def correlate(category: str, observations: list[Observation], *, rag: list[dict]
             category=category, title=title, endpoint=endpoint, parameter=parameter,
             status=status, severity=SEVERITY.get(category, "medium"),
             confidence=round(conf, 3), evidence=evidence, related_reports=reports,
-            ml_prediction=ml_pred, sources=list(dict.fromkeys(sources)),
+            sources=list(dict.fromkeys(sources)),
             risk=RISK.get(category, ""), remediation=REMEDIATION.get(category, "")))
 
     findings.sort(key=lambda f: (f.status != STATUS_CONFIRMED, -f.confidence))

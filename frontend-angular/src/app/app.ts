@@ -19,7 +19,6 @@ export class App {
     { path: '/investigations', label: 'AI Investigation', icon: '◉' },
     { path: '/findings', label: 'Findings', icon: '⚑' },
     { path: '/intel', label: 'Bug Bounty Intel', icon: '◎' },
-    { path: '/ml', label: 'ML Evaluation', icon: '∿' },
     { path: '/reports', label: 'Reports', icon: '▤' },
   ];
   constructor() {

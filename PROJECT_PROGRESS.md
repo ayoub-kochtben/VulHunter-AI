@@ -75,3 +75,9 @@ Legend: ✅ done · 🟡 partial/optional · ⬜ todo
   are auto-verified; a proven execution upgrades the finding to confirmed `xss_executed_browser`.
 - **Juice Shop DOM-XSS (`/#/search?q=`) is now auto-confirmed (confidence 1.0)** — previously only
   "potential". Shown in the dashboard engine status; units + e2e still green.
+
+## v4 — ML module removed
+The ML classifier (and its evaluation page) was removed at the user's request: it added little
+value (trained on synthetic bootstrap data, only a prioritization hint). Findings now rest on HTTP
+evidence, RAG context, the local LLM and the browser verifier. Correlation, API and UI updated;
+units + e2e green.

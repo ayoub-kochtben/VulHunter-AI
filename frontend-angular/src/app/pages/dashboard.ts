@@ -24,9 +24,6 @@ import { Api, Investigation } from '../api.service';
         <div><span class="dot" [class.on]="status()?.llm?.available" [class.offdot]="!status()?.llm?.available"></span>
           Local LLM <span class="pill">{{ status()?.llm?.model }}</span>
           <span class="badge" [class.ok]="status()?.llm?.available" [class.off]="!status()?.llm?.available">{{ status()?.llm?.available ? 'online':'offline' }}</span></div>
-        <div><span class="dot" [class.on]="status()?.ml?.available" [class.offdot]="!status()?.ml?.available"></span>
-          ML classifier <span class="badge" [class.ok]="status()?.ml?.available" [class.off]="!status()?.ml?.available">{{ status()?.ml?.available ? 'ready':'n/a' }}</span>
-          @if (status()?.ml?.accuracy != null) { <span class="muted">acc {{ status()?.ml?.accuracy }}</span> }</div>
         <div><span class="dot on"></span>RAG embeddings <span class="pill">{{ status()?.embeddings?.model }}</span></div>
         <div><span class="dot" [class.on]="status()?.zap?.available" [class.offdot]="!status()?.zap?.available"></span>
           OWASP ZAP <span class="badge" [class.ok]="status()?.zap?.available" [class.off]="!status()?.zap?.available">{{ status()?.zap?.available ? 'connected':'optional/off' }}</span></div>
