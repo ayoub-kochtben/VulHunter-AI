@@ -32,6 +32,9 @@ import { Api, Investigation } from '../api.service';
           OWASP ZAP <span class="badge" [class.ok]="status()?.zap?.available" [class.off]="!status()?.zap?.available">{{ status()?.zap?.available ? 'connected':'optional/off' }}</span></div>
         <div><span class="dot" [class.on]="status()?.semgrep?.available" [class.offdot]="!status()?.semgrep?.available"></span>
           Semgrep <span class="badge" [class.ok]="status()?.semgrep?.available" [class.off]="!status()?.semgrep?.available">{{ status()?.semgrep?.available ? 'installed':'optional/off' }}</span></div>
+        <div><span class="dot" [class.on]="status()?.browser_verifier?.available" [class.offdot]="!status()?.browser_verifier?.available"></span>
+          Browser verifier <span class="pill">playwright</span>
+          <span class="badge" [class.ok]="status()?.browser_verifier?.available" [class.off]="!status()?.browser_verifier?.available">{{ status()?.browser_verifier?.available ? 'ready (DOM-XSS)':'optional/off' }}</span></div>
       </div>
     </div>
 

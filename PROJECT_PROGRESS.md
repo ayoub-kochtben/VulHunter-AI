@@ -66,3 +66,12 @@ Legend: ✅ done · 🟡 partial/optional · ⬜ todo
 - **IDOR**: + Bounded object-reference enumeration (tiny declared id neighbourhood, attacker view).
 - Validated on Juice Shop: **SQL auth-bypass on `/rest/user/login` confirmed** (previously missed).
   ML dataset extended for the new observation kinds; units + e2e still green.
+
+## v3 — Automatic DOM-XSS confirmation (Playwright)
+- New `scanner/browser_verifier.py`: replays context-aware payloads in headless Chromium and proves
+  script execution via captured dialog/console/`window.name` channels (token-based oracle; dialogs
+  captured programmatically, nothing blocks). Optional — system runs without it.
+- Wired into the XSS skill: declared `dom_urls` (SPA routes with `{xss}`) and GET injection points
+  are auto-verified; a proven execution upgrades the finding to confirmed `xss_executed_browser`.
+- **Juice Shop DOM-XSS (`/#/search?q=`) is now auto-confirmed (confidence 1.0)** — previously only
+  "potential". Shown in the dashboard engine status; units + e2e still green.

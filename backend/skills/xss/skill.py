@@ -90,7 +90,94 @@ class Skill(BaseSkill):
                 pass
         else:
             ctx.log("info", "XSS: stored test skipped (set allow_stored or use a local target; it persists data)")
+        if ctx.options.get("browser_verify", True):
+            try:
+                obs += await self._browser_verify(ctx, obs)
+            except (BudgetExceeded, InvestigationStopped):
+                pass
         return obs
+
+    # ---------- real-browser DOM/execution confirmation (Playwright) ----------
+    def _account_browser_auth(self, ctx):
+        """Build (headers, cookies_list) for Playwright from the first test account, if any."""
+        accounts = ctx.target.get("test_accounts") or []
+        if not accounts:
+            return None, None
+        a = accounts[0]
+        headers = dict(a.get("headers") or {})
+        if a.get("bearer"):
+            headers["Authorization"] = f"Bearer {a['bearer']}"
+        cookies = [{"name": k, "value": v, "url": ctx.target["base_url"]}
+                   for k, v in (a.get("cookies") or {}).items()]
+        return (headers or None), (cookies or None)
+
+    async def _browser_verify(self, ctx: InvestigationContext, obs: list[Observation]) -> list[Observation]:
+        from urllib.parse import urlencode, urlsplit, parse_qsl
+        from backend.scanner import browser_verifier as bv
+        if not bv.available():
+            ctx.log("warn", "XSS: browser verification unavailable (Playwright/Chromium not installed)")
+            return []
+        guard = ctx.http.guard
+        headers, cookies = self._account_browser_auth(ctx)
+        payloads = self.meta["rules"].get("browser_payloads") or None
+        # Build candidate URL templates (must contain {xss}); de-duplicate.
+        templates: list[tuple[str, str | None]] = []
+        seen = set()
+
+        def add(tpl, param):
+            if guard.in_scope(tpl.replace("{xss}", "x"))[0] and tpl not in seen:
+                seen.add(tpl)
+                templates.append((tpl, param))
+
+        for raw in ctx.options.get("dom_urls", []):  # explicit DOM routes, e.g. .../#/search?q={xss}
+            add(raw if "{xss}" in raw else raw.rstrip("/") + "{xss}", None)
+        # Auto: reuse GET injection points (inject into each param), skip ones already confirmed strong.
+        confirmed = {(o.endpoint.split("?")[0], o.parameter) for o in obs
+                     if o.strength == STRONG and o.kind.endswith("html_injection")}
+        for method, url, param, base in self._injection_points(ctx):
+            if method != "GET" or (url.split("?")[0], param) in confirmed:
+                continue
+            q = dict(base)
+            q[param] = "{xss}"
+            tpl = url.split("?")[0] + "?" + urlencode(q).replace("%7Bxss%7D", "{xss}")
+            add(tpl, param)
+
+        cap = int(ctx.options.get("max_browser_checks", 12))
+        templates = templates[:cap]
+        if not templates:
+            return []
+        ctx.log("info", f"XSS: browser-verifying {len(templates)} candidate(s) in headless Chromium")
+
+        def _budget(tpl):
+            if guard.stopped:
+                return False
+            try:
+                guard.check("GET", tpl.replace("{xss}", "x"))
+            except Exception:
+                return False
+            guard.requests_used += 1
+            return True
+
+        results = await bv.verify_many(templates, headers=headers, cookies=cookies, payloads=payloads,
+                                       timeout_ms=int(ctx.options.get("browser_timeout_ms", 7000)),
+                                       max_payloads=int(ctx.options.get("browser_max_payloads", 5)),
+                                       on_check=_budget)
+        out = []
+        for res in results:
+            if res.confirmed:
+                ctx.log("info", f"XSS: CONFIRMED execution via {res.channel} at {res.url}")
+                out.append(Observation(self.name, "xss_executed_browser", res.url, "GET", res.param, STRONG,
+                                       f"Injected JavaScript executed in a real browser: our unique token "
+                                       f"was observed via the '{res.channel}' channel using payload "
+                                       f"{res.payload!r}. This confirms XSS (including DOM-based) with "
+                                       "proof of script execution, not just reflection.",
+                                       [], {"channel": res.channel, "payload": res.payload,
+                                            "url": res.url, "verifier": "playwright-chromium"},
+                                       ["unique per-attempt token proves our code ran",
+                                        "executed in a rendered page, not inferred from the response"]))
+        if not out:
+            ctx.log("info", "XSS: browser verification did not observe script execution on candidates")
+        return out
 
     # ---------- stored XSS ----------
     async def _stored(self, ctx: InvestigationContext) -> list[Observation]:
