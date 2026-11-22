@@ -61,7 +61,7 @@ Main Agent (orchestrator)
   ├─ HTTP Analyzer        scope-checked requests, evidence capture, discovery
   ├─ Skills (xss|sqli|idor)   independent detectors, shared HTTP engine
   ├─ RAG (ChromaDB)       per-category public-report retrieval
-  ├─ ML classifier        TF-IDF + LogReg observation prioritization (optional)
+
   ├─ LLM (Ollama)         evidence interpretation with guardrails
   ├─ ZAP / Semgrep        optional scanner & source-code signals
   └─ Correlation Engine   fuses signals -> findings (confirmed/potential/FP/not-detected)

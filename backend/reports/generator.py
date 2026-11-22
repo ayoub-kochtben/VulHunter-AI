@@ -25,7 +25,6 @@ def build_report(investigation_id: str) -> dict[str, Any] | None:
         "llm_analysis": inv.get("llm_analysis"),
         "findings": findings,
         "rag_reports": inv.get("rag_results"),
-        "ml_predictions": inv.get("ml_predictions"),
         "scanner_results": inv.get("scanner_results"),
         "http_exchanges_count": len(exchanges),
         "http_exchanges": exchanges,

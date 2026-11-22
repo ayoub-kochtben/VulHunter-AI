@@ -19,7 +19,6 @@ from backend.core.scope_manager import (BudgetExceeded, InvestigationStopped, Sc
                                         ScopeViolation, audit)
 from backend.core.skill_base import InvestigationContext, NEGATIVE
 from backend.core.skill_loader import load_meta, load_skill
-from backend.intelligence.ml import classifier
 from backend.intelligence.rag import store as rag_store
 from backend.scanner import semgrep_integration, zap_integration
 from backend.scanner.endpoint_discovery import discover
@@ -133,24 +132,12 @@ class Orchestrator:
         rag_results = rag_store.search(skill_name, rag_query, include_synthetic=True)
         self._log("info", f"RAG retrieved {len(rag_results)} related report chunk(s).")
 
-        # 6. ML predictions (hint)
-        ml_by_text, ml_rows = {}, []
-        if classifier.available():
-            for o in positives[:40]:
-                pred = classifier.predict(o.text)
-                if pred:
-                    ml_by_text[o.text] = pred
-                    ml_rows.append({"text": o.text, "prediction": pred})
-            self._log("info", f"ML classifier produced {len(ml_rows)} prediction(s).", 78)
-        else:
-            self._log("warn", "ML classifier unavailable; continuing without ML hints.", 78)
-
-        # 7. LLM interpretation
+        # 6. LLM interpretation
         llm_analysis = {"assessment": "unavailable", "reasoning": "LLM not called"}
         if llm.available() and positives:
             self._log("info", "Asking local LLM to interpret the evidence...", 82)
             prompt = llm.build_prompt(meta["title"], self.target,
-                                      [o.to_dict() for o in observations], rag_results, ml_rows)
+                                      [o.to_dict() for o in observations], rag_results)
             llm_analysis = await asyncio.to_thread(llm.analyze, prompt)
             self._log("info", f"LLM assessment: {llm_analysis.get('assessment')} "
                               f"(confidence {llm_analysis.get('confidence')}).", 88)
@@ -159,11 +146,11 @@ class Orchestrator:
         else:
             self._log("warn", "LLM unavailable; using rule-based correlation only.", 88)
 
-        # 8. Correlation
+        # 7. Correlation
         self._log("info", "Correlating evidence into findings...", 92)
         evidence_index = self._evidence_index()
         findings = correlation.correlate(
-            skill_name, observations, rag=rag_results, ml_by_text=ml_by_text,
+            skill_name, observations, rag=rag_results,
             zap=zap_result.get("alerts", []), llm=llm_analysis, semgrep=semgrep_findings,
             evidence_index=evidence_index)
         negatives = sum(1 for o in observations if o.strength == NEGATIVE)
@@ -172,7 +159,7 @@ class Orchestrator:
         summary = correlation.summarize(findings, negatives)
 
         db.update("investigations", self.id, {
-            "rag_results": rag_results, "ml_predictions": ml_rows,
+            "rag_results": rag_results,
             "scanner_results": {"zap": zap_result, "semgrep": semgrep_findings},
             "llm_analysis": llm_analysis, "summary": summary})
         self._log("info", f"Findings: {summary['confirmed']} confirmed, {summary['potential']} "

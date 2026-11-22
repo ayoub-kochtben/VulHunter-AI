@@ -14,7 +14,7 @@ export interface Skill {
 }
 export interface Investigation {
   id: string; target_id: string; skill: string; mode: string; status: string; progress: number;
-  steps: Step[]; summary?: any; llm_analysis?: any; rag_results?: any[]; ml_predictions?: any[];
+  steps: Step[]; summary?: any; llm_analysis?: any; rag_results?: any[]; 
   scanner_results?: any; requests_used?: number; error?: string; created_at: string; finished_at?: string;
   running?: boolean;
 }
@@ -66,11 +66,6 @@ export class Api {
     return this.http.get(`${this.base}/intel${category ? '?category=' + category : ''}`);
   }
 
-  // ml
-  mlStatus(): Observable<any> { return this.http.get(`${this.base}/ml/status`); }
-  mlMetrics(): Observable<any> { return this.http.get(`${this.base}/ml/metrics`); }
-  mlPredict(text: string): Observable<any> { return this.http.post(`${this.base}/ml/predict`, { text }); }
-  mlTrain(): Observable<any> { return this.http.post(`${this.base}/ml/train`, {}); }
 
   // reports
   report(id: string): Observable<any> { return this.http.get(`${this.base}/reports/${id}`); }

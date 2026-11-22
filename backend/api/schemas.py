@@ -60,10 +60,6 @@ class RagQuery(BaseModel):
     top_k: int = 5
 
 
-class MlPredict(BaseModel):
-    text: str
-
-
 class ScopeCheck(BaseModel):
     target_id: str
     url: str

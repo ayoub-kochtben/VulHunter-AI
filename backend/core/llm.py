@@ -18,7 +18,7 @@ skill findings, retrieved public reports, an ML hint). You do NOT run tools your
 Hard rules:
 - Evidence-based only. Never claim a vulnerability is "confirmed" unless the observations contain
   strong, reproducible technical proof. Prefer "potential" or "not detected" when unsure.
-- An ML prediction is a hint, a similar public report is context, your own opinion is not proof.
+- A similar public report is context, your own opinion is not proof.
 - Be concise and technical. Map each conclusion to the observation ids that support it.
 Respond ONLY with minified JSON of the form:
 {"assessment":"confirmed|potential|false_positive|not_detected",
@@ -83,7 +83,7 @@ def analyze(prompt: str) -> dict[str, Any]:
 
 
 def build_prompt(skill_title: str, target: dict, observations: list[dict],
-                 rag: list[dict], ml: list[dict]) -> str:
+                 rag: list[dict]) -> str:
     def trim(lst, n):
         return lst[:n]
     obs_lines = [
@@ -94,13 +94,11 @@ def build_prompt(skill_title: str, target: dict, observations: list[dict],
     ]
     rag_lines = [{"title": r["title"], "source": r["source"], "similarity": r["similarity"],
                   "synthetic": r["is_synthetic"]} for r in trim(rag, 5)]
-    ml_lines = [{"text": m["text"][:140], "prediction": m["prediction"]} for m in trim(ml, 10)]
     return (
         f"SKILL: {skill_title}\n"
         f"TARGET: {target.get('base_url')} (environment: {target.get('environment')})\n\n"
         f"OBSERVATIONS (from HTTP engine + skill, with evidence ids):\n{json.dumps(obs_lines, indent=1)}\n\n"
         f"RETRIEVED PUBLIC REPORTS (context only, NOT proof):\n{json.dumps(rag_lines, indent=1)}\n\n"
-        f"ML HINTS (not proof):\n{json.dumps(ml_lines, indent=1)}\n\n"
         "Produce your JSON verdict. Only call something 'confirmed' if an observation has "
         "strength 'strong' and reproducibility; otherwise 'potential' or 'not_detected'."
     )

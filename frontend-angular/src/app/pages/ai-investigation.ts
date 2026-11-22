@@ -65,15 +65,6 @@ import { Api, Finding, Investigation } from '../api.service';
             <ul class="small">@for (c of v.llm_analysis.recommended_manual_checks; track c) { <li>{{ c }}</li> }</ul>
           }
         } @else { <div class="muted">LLM interpretation not available (model offline or no positive observations).</div> }
-
-        <h2 style="margin-top:16px">ML predictions ({{ v.ml_predictions?.length || 0 }})</h2>
-        <div class="scroll">
-          @for (m of v.ml_predictions || []; track $index) {
-            <div class="mlrow"><span class="badge {{ m.prediction.label }}">{{ m.prediction.label }}</span>
-              <span class="pill">{{ m.prediction.confidence }}</span>
-              <span class="muted small clip">{{ m.text }}</span></div>
-          } @empty { <div class="muted">No ML hints.</div> }
-        </div>
       </div>
     </div>
 

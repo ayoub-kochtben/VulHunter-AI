@@ -72,22 +72,22 @@ def _obs(strength, kind="x"):
 
 
 def test_strong_observation_confirms():
-    f = correlation.correlate("sqli", [_obs(STRONG)], rag=[], ml_by_text={})[0]
+    f = correlation.correlate("sqli", [_obs(STRONG)], rag=[])[0]
     assert f.status == correlation.STATUS_CONFIRMED and f.confidence >= 0.8
 
 
 def test_medium_is_potential_not_confirmed():
-    f = correlation.correlate("sqli", [_obs(MEDIUM)], rag=[], ml_by_text={})[0]
+    f = correlation.correlate("sqli", [_obs(MEDIUM)], rag=[])[0]
     assert f.status == correlation.STATUS_POTENTIAL
 
 
 def test_llm_cannot_upgrade_without_strong_evidence():
     llm = {"assessment": "confirmed", "confidence": 0.99, "reasoning": "looks bad"}
-    f = correlation.correlate("sqli", [_obs(MEDIUM)], rag=[], ml_by_text={}, llm=llm)[0]
+    f = correlation.correlate("sqli", [_obs(MEDIUM)], rag=[], llm=llm)[0]
     assert f.status == correlation.STATUS_POTENTIAL
     assert any(e["kind"] == "guardrail" for e in f.evidence)
 
 
 def test_only_negative_is_not_confirmed():
-    out = correlation.correlate("sqli", [_obs(NEGATIVE)], rag=[], ml_by_text={})
+    out = correlation.correlate("sqli", [_obs(NEGATIVE)], rag=[])
     assert all(f.status != correlation.STATUS_CONFIRMED for f in out)

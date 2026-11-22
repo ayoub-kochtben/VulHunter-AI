@@ -48,7 +48,6 @@ import { Api, Finding } from '../api.service';
                 <div>
                   <b>Risk</b><p class="small">{{ f.risk }}</p>
                   <b>Remediation</b><p class="small">{{ f.remediation }}</p>
-                  @if (f.ml_prediction) { <b>ML hint</b><div><span class="badge {{ f.ml_prediction.label }}">{{ f.ml_prediction.label }}</span> {{ f.ml_prediction.confidence }}</div> }
                   @if (f.related_reports?.length) {
                     <b>Related reports</b>
                     @for (r of f.related_reports; track $index) { <div class="small"><a [href]="r.url" target="_blank">{{ r.title }}</a> ({{ r.similarity }})</div> }

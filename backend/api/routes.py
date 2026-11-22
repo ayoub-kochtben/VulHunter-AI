@@ -14,7 +14,6 @@ from backend.core import llm, orchestrator
 from backend.core.scope_manager import ScopeGuard, validate_target_definition, normalize_host
 from backend.core.skill_loader import list_skills, load_meta
 from backend.intelligence.collector.base import all_docs, counts
-from backend.intelligence.ml import classifier, dataset
 from backend.intelligence.rag import embeddings
 from backend.intelligence.rag import store as rag_store
 from backend.reports import generator
@@ -238,34 +237,6 @@ def intel(category: str | None = None):
     return {"counts": counts(), "documents": docs}
 
 
-# ---------------- ML ----------------
-@router.get("/ml/status")
-def ml_status():
-    return classifier.status()
-
-
-@router.get("/ml/metrics")
-def ml_metrics():
-    m = classifier.load_metrics()
-    if not m:
-        raise HTTPException(404, "model not trained yet; POST /api/ml/train")
-    return m
-
-
-@router.post("/ml/predict")
-def ml_predict(body: schemas.MlPredict):
-    p = classifier.predict(body.text)
-    if p is None:
-        raise HTTPException(503, "ML model unavailable")
-    return p
-
-
-@router.post("/ml/train")
-def ml_train():
-    dataset.write_dataset()
-    return classifier.train()
-
-
 # ---------------- System status ----------------
 @router.get("/status")
 def system_status():
@@ -274,7 +245,6 @@ def system_status():
     return {
         "llm": llm.status(),
         "embeddings": embeddings.embedding_info(),
-        "ml": classifier.status(),
         "rag": rag_store.stats(),
         "zap": zap_integration.status(),
         "semgrep": semgrep_integration.status(),
