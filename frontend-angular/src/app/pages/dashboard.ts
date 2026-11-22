@@ -1,11 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { Api, Investigation } from '../api.service';
 
 @Component({
   selector: 'page-dashboard',
-  imports: [RouterLink, DatePipe],
+  imports: [],
   template: `
   <h1>Dashboard</h1>
   <p class="muted">Overview of investigations, findings and model status.</p>
@@ -48,28 +46,6 @@ import { Api, Investigation } from '../api.service';
         }
       } @else { <div class="empty">No findings yet.</div> }
     </div>
-  </div>
-
-  <div class="card">
-    <div class="row"><h2>Recent investigations</h2><div class="spacer"></div>
-      <a routerLink="/new"><button class="sm">+ New</button></a></div>
-    @if (invs().length) {
-      <table>
-        <thead><tr><th>Skill</th><th>Mode</th><th>Status</th><th>Findings</th><th>Started</th><th></th></tr></thead>
-        <tbody>
-          @for (i of invs(); track i.id) {
-            <tr>
-              <td><span class="badge {{ i.skill }}">{{ i.skill.toUpperCase() }}</span></td>
-              <td>{{ i.mode }}</td>
-              <td><span class="badge" [class.ok]="i.status==='completed'" [class.off]="i.status!=='completed'">{{ i.status }}</span></td>
-              <td>{{ i.summary?.confirmed ?? 0 }}C / {{ i.summary?.potential ?? 0 }}P</td>
-              <td class="muted">{{ i.created_at | date:'short' }}</td>
-              <td><a [routerLink]="['/investigations', i.id]">view →</a></td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    } @else { <div class="empty">No investigations yet. Create one to begin.</div> }
   </div>
   `,
   styles: [`
