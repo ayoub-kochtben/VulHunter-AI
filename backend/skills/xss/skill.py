@@ -25,6 +25,20 @@ def _marker() -> str:
     return "vh" + secrets.token_hex(4)
 
 
+_URL_NAME = re.compile(r"\b(url|uri|website|web_?site|site|homepage|home_?page|link|blog)\b", re.I)
+_EMAIL_NAME = re.compile(r"\b(e?mail)\b", re.I)
+
+
+def _is_url_field(inp: dict) -> bool:
+    """A form field that must hold an http(s) URL — by type, by name, or by an http pattern."""
+    if inp.get("type") == "url":
+        return True
+    if _URL_NAME.search(inp.get("name", "")):
+        return True
+    pat = inp.get("pattern", "") or ""
+    return "http" in pat.lower()
+
+
 def classify_context(body: str, marker: str) -> list[dict]:
     """Return every reflection of `marker` with its HTML context and surviving chars."""
     out = []
@@ -199,12 +213,22 @@ class Skill(BaseSkill):
             payload = f"{marker}<{tag}>"
             data = {}
             for i in f.inputs:
-                if i["type"] in ("submit", "button", "file"):
+                t = i["type"]
+                if t in ("submit", "button", "file"):
                     continue
-                if i["type"] in ("text", "textarea", "search", "url", ""):
+                # Give url/email fields valid-looking values so strict server-side validation
+                # does not reject the whole submission (e.g. a comment form with a "website"
+                # field); inject the inert marker only into the remaining free-text fields.
+                # A field counts as URL-like by its type, its name, or an http(s) pattern
+                # attribute (PortSwigger's website field is type="text" pattern="(http:|https:).+").
+                if _is_url_field(i):
+                    data[i["name"]] = "https://example.com/"
+                elif t == "email" or _EMAIL_NAME.search(i["name"]):
+                    data[i["name"]] = "test@example.com"
+                elif t in ("text", "textarea", "search", ""):
                     data[i["name"]] = payload
                 else:
-                    data[i["name"]] = i.get("value") or ("test@example.com" if i["type"] == "email" else "1")
+                    data[i["name"]] = i.get("value") or "1"
             submit = await ctx.http.request("POST", f.action, data=data, active=True, note="xss stored submit")
             # Look for persistence in the submit response and across render pages.
             pages = [(f.action, submit)]

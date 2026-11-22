@@ -149,6 +149,64 @@ def stop_investigation(iid: str):
     return {"stopped": True}
 
 
+@router.delete("/investigations/{iid}")
+def delete_investigation(iid: str):
+    """Permanently delete an investigation/report with its findings and HTTP exchanges.
+    Also delete the target if no other investigation references it anymore."""
+    inv = db.get("investigations", iid)
+    if not inv:
+        raise HTTPException(404, "investigation not found")
+    orchestrator.stop_investigation(iid)  # best-effort: stop if still running
+    db.execute("DELETE FROM findings WHERE investigation_id=?", (iid,))
+    db.execute("DELETE FROM http_exchanges WHERE investigation_id=?", (iid,))
+    db.execute("DELETE FROM investigations WHERE id=?", (iid,))
+    # Remove the now-orphaned target (no remaining investigation points to it).
+    target_id = inv.get("target_id")
+    target_deleted = False
+    if target_id:
+        others = db.query("SELECT 1 FROM investigations WHERE target_id=? LIMIT 1", (target_id,))
+        if not others:
+            db.execute("DELETE FROM targets WHERE id=?", (target_id,))
+            target_deleted = True
+    swept = _sweep_orphans()
+    return {"deleted": True, "id": iid, "target_deleted": target_deleted,
+            "target_id": target_id, "swept": swept}
+
+
+def _sweep_orphans() -> dict:
+    """Self-healing cleanup: drop findings/exchanges whose investigation no longer exists
+    (e.g. written by a scan that finished just after its investigation was deleted), and
+    targets that no investigation references anymore."""
+    f = db.execute("DELETE FROM findings WHERE investigation_id NOT IN (SELECT id FROM investigations)")
+    x = db.execute("DELETE FROM http_exchanges WHERE investigation_id IS NOT NULL "
+                   "AND investigation_id NOT IN (SELECT id FROM investigations)")
+    t = db.execute("DELETE FROM targets WHERE id NOT IN (SELECT DISTINCT target_id FROM investigations)")
+    return {"findings": f, "exchanges": x, "targets": t}
+
+
+@router.delete("/targets/{tid}")
+def delete_target(tid: str):
+    """Delete a target and every investigation (with findings and exchanges) that references it."""
+    if not db.get("targets", tid):
+        raise HTTPException(404, "target not found")
+    ids = [r["id"] for r in db.query("SELECT id FROM investigations WHERE target_id=?", (tid,))]
+    for iid in ids:
+        orchestrator.stop_investigation(iid)
+    db.execute("DELETE FROM findings WHERE investigation_id IN "
+               "(SELECT id FROM investigations WHERE target_id=?)", (tid,))
+    db.execute("DELETE FROM http_exchanges WHERE investigation_id IN "
+               "(SELECT id FROM investigations WHERE target_id=?)", (tid,))
+    db.execute("DELETE FROM investigations WHERE target_id=?", (tid,))
+    db.execute("DELETE FROM targets WHERE id=?", (tid,))
+    return {"deleted": True, "id": tid, "investigations_deleted": len(ids)}
+
+
+@router.post("/maintenance/cleanup")
+def maintenance_cleanup():
+    """Purge all orphaned findings, exchanges and targets left by past races."""
+    return {"swept": _sweep_orphans()}
+
+
 @router.get("/investigations/{iid}/findings")
 def investigation_findings(iid: str):
     return db.query("SELECT * FROM findings WHERE investigation_id=? ORDER BY confidence DESC", (iid,))
@@ -241,7 +299,15 @@ def intel(category: str | None = None):
 @router.get("/status")
 def system_status():
     invs = db.query("SELECT status, COUNT(*) n FROM investigations GROUP BY status")
-    fins = db.query("SELECT category, status, COUNT(*) n FROM findings GROUP BY category, status")
+    # Count only findings/targets that still belong to an existing investigation, so deleting a
+    # report always lowers the dashboard counts even if a race left an orphan row behind.
+    fins = db.query(
+        "SELECT f.category, f.status, COUNT(*) n FROM findings f "
+        "JOIN investigations i ON i.id = f.investigation_id "
+        "GROUP BY f.category, f.status")
+    targets = db.query(
+        "SELECT COUNT(DISTINCT t.id) n FROM targets t "
+        "JOIN investigations i ON i.target_id = t.id")[0]["n"]
     return {
         "llm": llm.status(),
         "embeddings": embeddings.embedding_info(),
@@ -252,5 +318,5 @@ def system_status():
         "intel_counts": counts(),
         "investigations_by_status": {r["status"]: r["n"] for r in invs},
         "findings_distribution": fins,
-        "targets": db.query("SELECT COUNT(*) n FROM targets")[0]["n"],
+        "targets": targets,
     }

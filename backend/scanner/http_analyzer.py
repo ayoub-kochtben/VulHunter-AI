@@ -147,7 +147,7 @@ def extract_forms(html: str, page_url: str) -> list[FormInfo]:
             if not name:
                 continue
             inputs.append({"name": name, "type": (el.get("type") or el.name).lower(),
-                           "value": el.get("value", "")})
+                           "value": el.get("value", ""), "pattern": el.get("pattern", "")})
         forms.append(FormInfo(action=urljoin(page_url, f.get("action") or page_url),
                               method=(f.get("method") or "GET").upper(), inputs=inputs))
     return forms

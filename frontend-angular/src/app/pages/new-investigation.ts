@@ -50,6 +50,9 @@ import { Api, Skill, Target } from '../api.service';
         <textarea [(ngModel)]="idorResources" placeholder="http://127.0.0.1:3000/orders/1001#secret_alice"></textarea>
         <div class="muted small">Define test accounts on the target (owner + attacker) for cross-account checks.</div>
       }
+      @if (skill==='xss') {
+        <label class="chk"><input type="checkbox" [(ngModel)]="allowStored"> Also test stored XSS (submits data through forms)</label>
+      }
       <label class="chk"><input type="checkbox" [(ngModel)]="useZap"> Use OWASP ZAP (if connected)</label>
       <label>Semgrep source path (optional)</label>
       <input [(ngModel)]="sourcePath" placeholder="C:\\path\\to\\app\\src">
@@ -81,6 +84,7 @@ export class NewInvestigation {
   skill = 'xss';
   mode = 'active';
   useZap = false;
+  allowStored = false;
   sourcePath = '';
   idorResources = '';
   busy = signal(false);
@@ -110,6 +114,7 @@ export class NewInvestigation {
     try {
       const tid = await this.ensureTarget();
       const options: any = { use_zap: this.useZap };
+      if (this.skill === 'xss' && this.allowStored) options.allow_stored = true;
       if (this.sourcePath) options.source_path = this.sourcePath;
       if (this.skill === 'idor' && this.idorResources.trim()) {
         options.resources = this.idorResources.split('\n').map(l => l.trim()).filter(Boolean).map(l => {

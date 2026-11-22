@@ -6,28 +6,418 @@
     "category": "xss",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["reflected", "stored", "dom", "context", "encoding"],
+    "indicators": [
+      "reflected",
+      "stored",
+      "dom",
+      "context",
+      "encoding"
+    ],
     "note": "Authoritative overview of XSS types and mechanisms; basis for the context-classification methodology."
   },
   {
-    "title": "OWASP — Cross Site Scripting Prevention Cheat Sheet",
+    "title": "OWASP — XSS Prevention Cheat Sheet",
     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
     "source": "OWASP Cheat Sheet Series",
     "category": "xss",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["output encoding", "context", "sanitization"],
+    "indicators": [
+      "output encoding",
+      "context",
+      "sanitization"
+    ],
     "note": "Context-aware output-encoding rules used to judge exploitability and remediation."
   },
   {
-    "title": "PortSwigger Web Security Academy — Cross-site scripting",
+    "title": "OWASP — DOM based XSS Prevention Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html",
+    "source": "OWASP Cheat Sheet Series",
+    "category": "xss",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "dom",
+      "sink",
+      "source",
+      "safe sinks"
+    ],
+    "note": "Source-to-sink guidance for the DOM-XSS data-flow reasoning."
+  },
+  {
+    "title": "OWASP — Content Security Policy Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html",
+    "source": "OWASP Cheat Sheet Series",
+    "category": "xss",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "csp",
+      "defense in depth",
+      "nonce"
+    ],
+    "note": "CSP design guidance; informs the missing-CSP defense-in-depth observation."
+  },
+  {
+    "title": "PortSwigger — Cross-site scripting",
     "url": "https://portswigger.net/web-security/cross-site-scripting",
     "source": "PortSwigger",
     "category": "xss",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["reflected", "stored", "dom", "contexts", "csp"],
-    "note": "Reference for reflected/stored/DOM contexts and the break-out reasoning behind the context probe."
+    "indicators": [
+      "reflected",
+      "stored",
+      "dom",
+      "contexts",
+      "csp"
+    ],
+    "note": "Reference for reflected/stored/DOM contexts and break-out reasoning behind the context probe."
+  },
+  {
+    "title": "PortSwigger — Reflected XSS",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/reflected",
+    "source": "PortSwigger",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "reflected",
+      "html context",
+      "unencoded"
+    ],
+    "note": "Reflected-XSS mechanics; motivates the reflect-then-breakout probe."
+  },
+  {
+    "title": "PortSwigger — Stored XSS",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/stored",
+    "source": "PortSwigger",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "stored",
+      "persistence",
+      "render page"
+    ],
+    "note": "Stored-XSS mechanics; basis for the persist-then-re-render check."
+  },
+  {
+    "title": "PortSwigger — DOM-based XSS",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/dom-based",
+    "source": "PortSwigger",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "dom",
+      "location.hash",
+      "innerHTML",
+      "source-sink"
+    ],
+    "note": "DOM-XSS source/sink taxonomy used by the browser verifier."
+  },
+  {
+    "title": "PortSwigger — XSS contexts",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/contexts",
+    "source": "PortSwigger",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "context",
+      "attribute",
+      "script",
+      "breakout"
+    ],
+    "note": "How injection context changes the payload; drives context-aware probing."
+  },
+  {
+    "title": "PortSwigger — XSS cheat sheet",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/cheat-sheet",
+    "source": "PortSwigger",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "payloads",
+      "vectors",
+      "events"
+    ],
+    "note": "Vectors catalogue referenced when choosing inert markers and browser payloads."
+  },
+  {
+    "title": "PortSwigger — Content security policy",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/content-security-policy",
+    "source": "PortSwigger",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "csp",
+      "bypass",
+      "mitigation"
+    ],
+    "note": "How CSP mitigates (and can be bypassed) XSS; informs risk rating of missing CSP."
+  },
+  {
+    "title": "PortSwigger — All labs (XSS)",
+    "url": "https://portswigger.net/web-security/all-labs",
+    "source": "PortSwigger",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "labs",
+      "practice",
+      "authorized"
+    ],
+    "note": "Index of authorized practice labs including the XSS series."
+  },
+  {
+    "title": "MITRE CWE-79 — Improper Neutralization of Input During Web Page Generation",
+    "url": "https://cwe.mitre.org/data/definitions/79.html",
+    "source": "MITRE CWE",
+    "category": "xss",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-79",
+      "neutralization",
+      "web page"
+    ],
+    "note": "Canonical weakness classification for XSS."
+  },
+  {
+    "title": "MITRE CWE-80 — Improper Neutralization of Script-Related HTML Tags",
+    "url": "https://cwe.mitre.org/data/definitions/80.html",
+    "source": "MITRE CWE",
+    "category": "xss",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-80",
+      "basic xss",
+      "tags"
+    ],
+    "note": "Basic-XSS weakness variant."
+  },
+  {
+    "title": "MITRE CWE-116 — Improper Encoding or Escaping of Output",
+    "url": "https://cwe.mitre.org/data/definitions/116.html",
+    "source": "MITRE CWE",
+    "category": "xss",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-116",
+      "encoding",
+      "output"
+    ],
+    "note": "Root-cause weakness: output not encoded for its context."
+  },
+  {
+    "title": "MITRE CAPEC-63 — Cross-Site Scripting (XSS)",
+    "url": "https://capec.mitre.org/data/definitions/63.html",
+    "source": "MITRE CAPEC",
+    "category": "xss",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-63",
+      "attack pattern"
+    ],
+    "note": "Attack-pattern description of XSS."
+  },
+  {
+    "title": "MITRE CAPEC-591 — Reflected XSS",
+    "url": "https://capec.mitre.org/data/definitions/591.html",
+    "source": "MITRE CAPEC",
+    "category": "xss",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-591",
+      "reflected"
+    ],
+    "note": "Reflected-XSS attack pattern."
+  },
+  {
+    "title": "MITRE CAPEC-592 — Stored XSS",
+    "url": "https://capec.mitre.org/data/definitions/592.html",
+    "source": "MITRE CAPEC",
+    "category": "xss",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-592",
+      "stored"
+    ],
+    "note": "Stored-XSS attack pattern."
+  },
+  {
+    "title": "MITRE CAPEC-588 — DOM-Based XSS",
+    "url": "https://capec.mitre.org/data/definitions/588.html",
+    "source": "MITRE CAPEC",
+    "category": "xss",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-588",
+      "dom"
+    ],
+    "note": "DOM-XSS attack pattern."
+  },
+  {
+    "title": "MDN — Content-Security-Policy header",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy",
+    "source": "MDN Web Docs",
+    "category": "xss",
+    "license": "CC-BY-SA (MDN)",
+    "is_synthetic": false,
+    "indicators": [
+      "csp",
+      "header",
+      "directives"
+    ],
+    "note": "Reference for CSP directives checked during passive analysis."
+  },
+  {
+    "title": "MDN — Cross-site scripting (Glossary)",
+    "url": "https://developer.mozilla.org/en-US/docs/Glossary/Cross-site_scripting",
+    "source": "MDN Web Docs",
+    "category": "xss",
+    "license": "CC-BY-SA (MDN)",
+    "is_synthetic": false,
+    "indicators": [
+      "xss",
+      "overview"
+    ],
+    "note": "Concise definition and categories of XSS."
+  },
+  {
+    "title": "web.dev — Trusted Types",
+    "url": "https://web.dev/articles/trusted-types",
+    "source": "Google web.dev",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "trusted types",
+      "dom",
+      "sink"
+    ],
+    "note": "Trusted Types as a DOM-XSS mitigation; informs remediation advice."
+  },
+  {
+    "title": "GitHub — cure53/DOMPurify",
+    "url": "https://github.com/cure53/DOMPurify",
+    "source": "cure53 (GitHub)",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "sanitizer",
+      "allowlist",
+      "html"
+    ],
+    "note": "Widely used HTML sanitizer; reference for allowlist-based remediation."
+  },
+  {
+    "title": "OWASP Top 10 — A03:2021 Injection",
+    "url": "https://owasp.org/Top10/A03_2021-Injection/",
+    "source": "OWASP Top 10",
+    "category": "xss",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "top10",
+      "injection",
+      "a03"
+    ],
+    "note": "XSS is classified under Injection in the 2021 Top 10."
+  },
+  {
+    "title": "OWASP WSTG — Testing for Reflected XSS",
+    "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/01-Testing_for_Reflected_Cross_Site_Scripting",
+    "source": "OWASP WSTG",
+    "category": "xss",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "testing",
+      "reflected",
+      "methodology"
+    ],
+    "note": "Formal test procedure for reflected XSS."
+  },
+  {
+    "title": "OWASP WSTG — Testing for Stored XSS",
+    "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/02-Testing_for_Stored_Cross_Site_Scripting",
+    "source": "OWASP WSTG",
+    "category": "xss",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "testing",
+      "stored",
+      "methodology"
+    ],
+    "note": "Formal test procedure for stored XSS."
+  },
+  {
+    "title": "OWASP WSTG — Testing for DOM-based XSS",
+    "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/01-Testing_for_DOM-based_Cross_Site_Scripting",
+    "source": "OWASP WSTG",
+    "category": "xss",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "testing",
+      "dom",
+      "client-side"
+    ],
+    "note": "Formal test procedure for DOM-based XSS."
+  },
+  {
+    "title": "HackTricks — XSS (Cross Site Scripting)",
+    "url": "https://book.hacktricks.xyz/pentesting-web/xss-cross-site-scripting",
+    "source": "HackTricks",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "payloads",
+      "bypass",
+      "contexts"
+    ],
+    "note": "Practical payload/bypass catalogue for context-specific testing."
+  },
+  {
+    "title": "Acunetix — What is Cross-site Scripting (XSS)",
+    "url": "https://www.acunetix.com/websitesecurity/cross-site-scripting/",
+    "source": "Acunetix",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "overview",
+      "impact"
+    ],
+    "note": "Vendor explainer on XSS classes and impact."
+  },
+  {
+    "title": "Imperva — Cross site scripting (XSS) attack",
+    "url": "https://www.imperva.com/learn/application-security/cross-site-scripting-xss-attacks/",
+    "source": "Imperva",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "overview",
+      "mitigation"
+    ],
+    "note": "Vendor explainer used for risk/impact framing."
   },
   {
     "title": "Stored XSS in Bug Bounty (write-up)",
@@ -36,7 +426,11 @@
     "category": "xss",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["stored", "persistence", "payload"],
+    "indicators": [
+      "stored",
+      "persistence",
+      "payload"
+    ],
     "note": "Real-world stored-XSS hunting story; informs the stored-XSS persistence + re-render check."
   },
   {
@@ -46,18 +440,12 @@
     "category": "xss",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["stored", "oembed", "sanitization bypass"],
-    "note": "Disclosed persistent XSS on a real platform; example of stored payload surviving sanitization."
-  },
-  {
-    "title": "How I Turned Self-XSS into Reflected XSS (and Bypassed the WAF)",
-    "url": "https://infosecwriteups.com/how-i-turned-self-xss-into-reflected-xss-and-bypassed-the-waf-474aad02b5e6",
-    "source": "InfoSec Write-ups (Medium)",
-    "category": "xss",
-    "license": "link + attribution only",
-    "is_synthetic": false,
-    "indicators": ["reflected", "waf bypass", "context"],
-    "note": "Reflection + context break-out in practice; motivates the multi-context probe payloads."
+    "indicators": [
+      "stored",
+      "oembed",
+      "sanitization bypass"
+    ],
+    "note": "Disclosed persistent XSS on a real platform; stored payload surviving sanitization."
   },
   {
     "title": "From Reflected XSS to Account Takeover — Showing XSS Impact",
@@ -66,7 +454,25 @@
     "category": "xss",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["reflected", "impact", "account takeover"],
+    "indicators": [
+      "reflected",
+      "impact",
+      "account takeover"
+    ],
     "note": "Illustrates real impact/escalation of a confirmed reflected XSS; informs risk rating."
+  },
+  {
+    "title": "Google — Learn Cross-Site Scripting (XSS game)",
+    "url": "https://xss-game.appspot.com/",
+    "source": "Google",
+    "category": "xss",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "training",
+      "dom",
+      "reflected"
+    ],
+    "note": "Hands-on XSS training challenges (authorized)."
   }
 ]

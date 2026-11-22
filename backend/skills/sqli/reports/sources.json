@@ -6,8 +6,26 @@
     "category": "sqli",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["error-based", "blind", "union", "boolean", "time"],
-    "note": "Authoritative reference for SQLi classes; basis for the error/boolean/time detection logic."
+    "indicators": [
+      "error-based",
+      "union",
+      "blind"
+    ],
+    "note": "Authoritative overview of SQLi classes and mechanisms."
+  },
+  {
+    "title": "OWASP — Blind SQL Injection",
+    "url": "https://owasp.org/www-community/attacks/Blind_SQL_Injection",
+    "source": "OWASP",
+    "category": "sqli",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "boolean",
+      "time-based",
+      "inference"
+    ],
+    "note": "Blind-SQLi inference techniques used by the boolean/time probes."
   },
   {
     "title": "OWASP — SQL Injection Prevention Cheat Sheet",
@@ -16,67 +34,405 @@
     "category": "sqli",
     "license": "CC-BY-SA",
     "is_synthetic": false,
-    "indicators": ["parameterized queries", "prepared statements", "input validation"],
-    "note": "Remediation guidance surfaced in findings."
+    "indicators": [
+      "parameterized",
+      "prepared",
+      "allowlist"
+    ],
+    "note": "Primary remediation reference (parameterized queries)."
   },
   {
-    "title": "PortSwigger Web Security Academy — SQL injection",
+    "title": "OWASP — Query Parameterization Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html",
+    "source": "OWASP Cheat Sheet Series",
+    "category": "sqli",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "parameterized",
+      "binding",
+      "examples"
+    ],
+    "note": "Language-specific safe-binding examples for remediation."
+  },
+  {
+    "title": "PortSwigger — SQL injection",
     "url": "https://portswigger.net/web-security/sql-injection",
     "source": "PortSwigger",
     "category": "sqli",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["error-based", "boolean blind", "time blind", "dbms fingerprint"],
-    "note": "Reference for boolean/time blind detection and DBMS fingerprinting."
+    "indicators": [
+      "error-based",
+      "union",
+      "blind"
+    ],
+    "note": "Reference for SQLi detection logic and contexts."
   },
   {
-    "title": "8 High-impact Bugs and How HackerOne Customers Avoided a Breach: SQL Injection",
-    "url": "https://www.hackerone.com/security-compliance/8-high-impact-bugs-and-how-hackerone-customers-avoided-breach-sql-injection",
-    "source": "HackerOne",
+    "title": "PortSwigger — SQL injection UNION attacks",
+    "url": "https://portswigger.net/web-security/sql-injection/union-attacks",
+    "source": "PortSwigger",
     "category": "sqli",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["disclosed", "error-based", "sqlmap", "dbms"],
-    "note": "Walks through disclosed Hacktivity SQLi reports; real-world error-based detection and impact."
+    "indicators": [
+      "union",
+      "columns",
+      "exfiltration"
+    ],
+    "note": "UNION-based extraction background."
   },
   {
-    "title": "Bug Bounty Write-ups: Exploiting SQL Injection Vulnerability",
-    "url": "https://medium.com/sud0root/bug-bounty-writeups-exploiting-sql-injection-vulnerability-20b019553716",
-    "source": "Medium (sud0root)",
+    "title": "PortSwigger — Blind SQL injection",
+    "url": "https://portswigger.net/web-security/sql-injection/blind",
+    "source": "PortSwigger",
     "category": "sqli",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["error-based", "parameter", "detection"],
-    "note": "Practical SQLi discovery via parameter tampering; informs the per-parameter probe flow."
+    "indicators": [
+      "boolean",
+      "time",
+      "out-of-band"
+    ],
+    "note": "Blind techniques behind the boolean/time-based detection."
   },
   {
-    "title": "Finding My First SQL Injection on HackerOne",
-    "url": "https://infosecwriteups.com/finding-my-first-sql-injection-on-hackerone-6a031ab5aa1c",
-    "source": "InfoSec Write-ups (Medium)",
+    "title": "PortSwigger — Examining the database",
+    "url": "https://portswigger.net/web-security/sql-injection/examining-the-database",
+    "source": "PortSwigger",
     "category": "sqli",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["error-based", "beginner", "parameter"],
-    "note": "Step-by-step discovery of a real SQLi; baseline/anomaly reasoning."
+    "indicators": [
+      "version",
+      "schema",
+      "fingerprint"
+    ],
+    "note": "DBMS fingerprinting background."
   },
   {
-    "title": "The Critical $1000 Bug: Blind SQL Injection",
-    "url": "https://infosecwriteups.com/the-critical-1000-bug-blind-sql-injection-f85d5db861ba",
-    "source": "InfoSec Write-ups (Medium)",
+    "title": "PortSwigger — SQL injection cheat sheet",
+    "url": "https://portswigger.net/web-security/sql-injection/cheat-sheet",
+    "source": "PortSwigger",
     "category": "sqli",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["blind", "boolean", "time"],
-    "note": "Blind SQLi detection without visible errors; informs the boolean-differential technique."
+    "indicators": [
+      "payloads",
+      "dbms",
+      "syntax"
+    ],
+    "note": "DBMS-specific syntax catalogue for probe construction."
   },
   {
-    "title": "Time-based SQL Injection in a Login Form",
-    "url": "https://hackcommander.github.io/posts/2022/10/17/sql-injection-in-a-login-form",
-    "source": "hackcommander (blog)",
+    "title": "PortSwigger — All labs (SQL injection)",
+    "url": "https://portswigger.net/web-security/all-labs",
+    "source": "PortSwigger",
     "category": "sqli",
     "license": "link + attribution only",
     "is_synthetic": false,
-    "indicators": ["time-based", "login", "auth bypass"],
-    "note": "Time-based SQLi on a login endpoint; informs the login auth-bypass technique."
+    "indicators": [
+      "labs",
+      "practice",
+      "authorized"
+    ],
+    "note": "Index of authorized SQLi practice labs."
+  },
+  {
+    "title": "MITRE CWE-89 — SQL Injection",
+    "url": "https://cwe.mitre.org/data/definitions/89.html",
+    "source": "MITRE CWE",
+    "category": "sqli",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-89",
+      "neutralization"
+    ],
+    "note": "Canonical weakness classification for SQLi."
+  },
+  {
+    "title": "MITRE CWE-943 — Improper Neutralization in a Data Query Logic",
+    "url": "https://cwe.mitre.org/data/definitions/943.html",
+    "source": "MITRE CWE",
+    "category": "sqli",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-943",
+      "query logic"
+    ],
+    "note": "Broader data-query-injection weakness."
+  },
+  {
+    "title": "MITRE CWE-564 — SQL Injection: Hibernate",
+    "url": "https://cwe.mitre.org/data/definitions/564.html",
+    "source": "MITRE CWE",
+    "category": "sqli",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-564",
+      "orm",
+      "hibernate"
+    ],
+    "note": "ORM-specific SQLi variant."
+  },
+  {
+    "title": "MITRE CAPEC-66 — SQL Injection",
+    "url": "https://capec.mitre.org/data/definitions/66.html",
+    "source": "MITRE CAPEC",
+    "category": "sqli",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-66",
+      "attack pattern"
+    ],
+    "note": "Attack-pattern description of SQLi."
+  },
+  {
+    "title": "MITRE CAPEC-7 — Blind SQL Injection",
+    "url": "https://capec.mitre.org/data/definitions/7.html",
+    "source": "MITRE CAPEC",
+    "category": "sqli",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-7",
+      "blind"
+    ],
+    "note": "Blind-SQLi attack pattern."
+  },
+  {
+    "title": "MITRE CAPEC-110 — SQL Injection through SOAP Parameter Tampering",
+    "url": "https://capec.mitre.org/data/definitions/110.html",
+    "source": "MITRE CAPEC",
+    "category": "sqli",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "capec-110",
+      "soap"
+    ],
+    "note": "SQLi via SOAP parameters."
+  },
+  {
+    "title": "OWASP Top 10 — A03:2021 Injection",
+    "url": "https://owasp.org/Top10/A03_2021-Injection/",
+    "source": "OWASP Top 10",
+    "category": "sqli",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "top10",
+      "injection",
+      "a03"
+    ],
+    "note": "SQLi is the archetypal Injection weakness in the Top 10."
+  },
+  {
+    "title": "OWASP WSTG — Testing for SQL Injection",
+    "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/05-Testing_for_SQL_Injection",
+    "source": "OWASP WSTG",
+    "category": "sqli",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "testing",
+      "methodology"
+    ],
+    "note": "Formal test procedure for SQLi."
+  },
+  {
+    "title": "sqlmap — Automatic SQL injection tool",
+    "url": "https://sqlmap.org/",
+    "source": "sqlmap project",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "automation",
+      "dbms",
+      "exploitation"
+    ],
+    "note": "Reference tool; techniques mirror the error/boolean/time taxonomy."
+  },
+  {
+    "title": "GitHub — sqlmapproject/sqlmap",
+    "url": "https://github.com/sqlmapproject/sqlmap",
+    "source": "sqlmap (GitHub)",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "automation",
+      "payloads"
+    ],
+    "note": "Source and payload references for SQLi techniques."
+  },
+  {
+    "title": "Bobby Tables — A guide to preventing SQL injection",
+    "url": "https://bobby-tables.com/",
+    "source": "Bobby Tables",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "parameterized",
+      "examples",
+      "languages"
+    ],
+    "note": "Per-language parameterized-query examples for remediation."
+  },
+  {
+    "title": "MySQL — Prepared Statements",
+    "url": "https://dev.mysql.com/doc/refman/8.0/en/sql-prepared-statements.html",
+    "source": "MySQL Documentation",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "prepared",
+      "binding",
+      "mysql"
+    ],
+    "note": "Vendor docs for prepared statements (remediation)."
+  },
+  {
+    "title": "PostgreSQL — PREPARE",
+    "url": "https://www.postgresql.org/docs/current/sql-prepare.html",
+    "source": "PostgreSQL Documentation",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "prepared",
+      "binding",
+      "postgres"
+    ],
+    "note": "Vendor docs for prepared statements (remediation)."
+  },
+  {
+    "title": "Microsoft Learn — SQL Injection",
+    "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/sql-injection",
+    "source": "Microsoft Learn",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "overview",
+      "parameterized",
+      "sqlserver"
+    ],
+    "note": "Vendor overview and mitigation guidance."
+  },
+  {
+    "title": "Django — Security: SQL injection protection",
+    "url": "https://docs.djangoproject.com/en/stable/topics/security/",
+    "source": "Django Documentation",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "orm",
+      "parameterized",
+      "framework"
+    ],
+    "note": "Framework-level SQLi protection via the ORM."
+  },
+  {
+    "title": "Ruby on Rails — Security Guide (SQL Injection)",
+    "url": "https://guides.rubyonrails.org/security.html",
+    "source": "Rails Guides",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "activerecord",
+      "parameterized",
+      "framework"
+    ],
+    "note": "Framework guidance on avoiding SQLi."
+  },
+  {
+    "title": "OWASP — Input Validation Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+    "source": "OWASP Cheat Sheet Series",
+    "category": "sqli",
+    "license": "CC-BY-SA",
+    "is_synthetic": false,
+    "indicators": [
+      "validation",
+      "allowlist"
+    ],
+    "note": "Input-validation as defense-in-depth alongside parameterization."
+  },
+  {
+    "title": "HackTricks — SQL Injection",
+    "url": "https://book.hacktricks.xyz/pentesting-web/sql-injection",
+    "source": "HackTricks",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "payloads",
+      "dbms",
+      "bypass"
+    ],
+    "note": "Practical DBMS-specific payloads and WAF bypasses."
+  },
+  {
+    "title": "Acunetix — What is SQL Injection (SQLi)",
+    "url": "https://www.acunetix.com/websitesecurity/sql-injection/",
+    "source": "Acunetix",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "overview",
+      "impact"
+    ],
+    "note": "Vendor explainer on SQLi classes and impact."
+  },
+  {
+    "title": "Imperva — SQL Injection (SQLi)",
+    "url": "https://www.imperva.com/learn/application-security/sql-injection-sqli/",
+    "source": "Imperva",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "overview",
+      "mitigation"
+    ],
+    "note": "Vendor explainer for impact/mitigation framing."
+  },
+  {
+    "title": "Cloudflare — What is SQL injection?",
+    "url": "https://www.cloudflare.com/learning/security/threats/sql-injection/",
+    "source": "Cloudflare Learning",
+    "category": "sqli",
+    "license": "link + attribution only",
+    "is_synthetic": false,
+    "indicators": [
+      "overview",
+      "waf"
+    ],
+    "note": "Vendor explainer; WAF perspective on SQLi."
+  },
+  {
+    "title": "MITRE CWE-20 — Improper Input Validation",
+    "url": "https://cwe.mitre.org/data/definitions/20.html",
+    "source": "MITRE CWE",
+    "category": "sqli",
+    "license": "MITRE (public)",
+    "is_synthetic": false,
+    "indicators": [
+      "cwe-20",
+      "validation"
+    ],
+    "note": "Upstream weakness enabling many injections."
   }
 ]
