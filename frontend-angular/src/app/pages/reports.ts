@@ -42,27 +42,12 @@ import { Api, Investigation } from '../api.service';
       </div>
     </div>
 
-    <div class="grid two">
-      <div class="card">
-        <h2>Agent reasoning log</h2>
-        <div class="scroll log">
-          @for (s of r.steps || []; track $index) {
-            <div [class]="s.level"><span class="muted">{{ s.ts | date:'HH:mm:ss' }}</span> {{ s.message }}</div>
-          } @empty { <div class="muted">No log.</div> }
-        </div>
-      </div>
-      <div class="card">
-        <h2>LLM assessment</h2>
-        @if (r.llm_analysis && r.llm_analysis.assessment !== 'unavailable') {
-          <div class="row"><span class="badge {{ r.llm_analysis.assessment }}">{{ r.llm_analysis.assessment }}</span>
-            <span class="pill">conf {{ r.llm_analysis.confidence }}</span></div>
-          <p>{{ r.llm_analysis.reasoning }}</p>
-          @if (r.llm_analysis.caveats) { <div class="muted small">⚠ {{ r.llm_analysis.caveats }}</div> }
-          @if (r.llm_analysis.recommended_manual_checks?.length) {
-            <div class="muted small">Manual checks:</div>
-            <ul class="small">@for (c of r.llm_analysis.recommended_manual_checks; track c) { <li>{{ c }}</li> }</ul>
-          }
-        } @else { <div class="muted">LLM interpretation not available (model offline or no positive observations).</div> }
+    <div class="card">
+      <h2>Agent reasoning log</h2>
+      <div class="scroll log">
+        @for (s of r.steps || []; track $index) {
+          <div [class]="s.level"><span class="muted">{{ s.ts | date:'HH:mm:ss' }}</span> {{ s.message }}</div>
+        } @empty { <div class="muted">No log.</div> }
       </div>
     </div>
 
