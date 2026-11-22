@@ -41,3 +41,10 @@ returned to the attacker is a negative.
 Never access real third-party accounts. Only the analyst's own declared test accounts and
 resources are used. ID enumeration (`id_probe`) is off by default and, when enabled, is limited to
 a tiny declared neighbourhood — never broad brute force.
+
+## Additional techniques (v2)
+- **Bounded object-reference enumeration**: around a known owned numeric id, a **tiny declared
+  neighbourhood** (`id_probe_range`, default ±3) is probed **as the attacker** to find other
+  accessible object ids whose responses match the owner object's shape. Off by default (`id_probe`),
+  in scope only, never broad brute force; results are reported as "potential" pending per-object
+  ownership confirmation.

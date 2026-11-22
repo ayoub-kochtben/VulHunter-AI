@@ -39,3 +39,13 @@ require differentials to reproduce; a 5xx on a quote is not proof.
 ## Safety
 Active testing requires explicit authorization. Payloads are limited to altering a WHERE-clause
 truth value or causing a syntax error. No data exfiltration or modification is performed.
+
+## Additional techniques (v2)
+- **Authentication bypass (SQL & NoSQL)**: on login-like endpoints (password forms, or a declared
+  `login_url`), a wrong-credentials baseline is established, then SQL tautologies and a NoSQL
+  operator object (`{"$ne": null}`) are tried in the identifier/password fields. A finding is raised
+  only when valid-format wrong credentials are rejected **and** a payload produces an authenticated
+  response (token / auth markers / session cookie). Enabled by `auth_bypass` (default on).
+- **UNION column-count fingerprint**: when a parameter already looks injectable, `ORDER BY n` is
+  probed with increasing `n` to reveal how many columns the query exposes. **Detection/fingerprint
+  only — no table data is read or extracted.** Enabled by `union_fingerprint` (default on).

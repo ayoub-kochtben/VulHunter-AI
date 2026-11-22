@@ -41,3 +41,10 @@ matches are indicators needing manual data-flow review.
 ## Safety
 Active probing requires explicit authorization on the target. Stored-XSS probing (which persists
 data) is gated behind `allow_stored` and intended for local labs only.
+
+## Additional techniques (v2)
+- **Stored XSS**: an inert marker element is submitted through POST forms, then a set of render
+  pages (the base URL + discovered GET endpoints) is re-fetched to check whether the marker
+  **persists and parses as real HTML**. Because it writes data, it runs automatically only on
+  `local` targets, or elsewhere when `allow_stored` is set. Encoded-but-persisted input is recorded
+  as a negative (stored safely).

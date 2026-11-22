@@ -58,3 +58,11 @@ Legend: ✅ done · 🟡 partial/optional · ⬜ todo
 
 ## Semgrep 🟡 optional
 - `scanner/semgrep_integration.py`; used only when a source path is supplied and semgrep installed.
+
+## v2 — Additional techniques per skill (recall boost)
+- **XSS**: + Stored XSS (inert marker submitted via POST forms, render pages re-fetched for persistence).
+- **SQLi**: + Authentication bypass (SQL tautology **and** NoSQL `{"$ne":null}` operator injection on
+  login endpoints) + UNION column-count fingerprint (detection only, no data extraction).
+- **IDOR**: + Bounded object-reference enumeration (tiny declared id neighbourhood, attacker view).
+- Validated on Juice Shop: **SQL auth-bypass on `/rest/user/login` confirmed** (previously missed).
+  ML dataset extended for the new observation kinds; units + e2e still green.

@@ -91,12 +91,63 @@ class Skill(BaseSkill):
                 except (BudgetExceeded, InvestigationStopped) as e:
                     ctx.log("warn", f"IDOR: stopping: {e}")
                     break
+            if ctx.options.get("id_probe"):
+                try:
+                    obs += await self._enumerate(ctx, resources, http_owner, http_attacker or http_anon)
+                except (BudgetExceeded, InvestigationStopped):
+                    pass
         finally:
             await http_anon.close()
             if http_owner is not ctx.http:
                 await http_owner.close()
             if http_attacker:
                 await http_attacker.close()
+        return obs
+
+    async def _enumerate(self, ctx, resources, http_owner, http_attacker):
+        """Bounded object-reference enumeration: around a known owned numeric id, probe a small
+        declared neighbourhood AS THE ATTACKER to find other users' accessible objects.
+        Range is tiny and off by default (id_probe); never broad brute force."""
+        rng = max(1, min(int(ctx.options.get("id_probe_range", 3)), 10))
+        obs, probed = [], 0
+        for res in resources:
+            url = res["url"] if isinstance(res, dict) else res
+            m = re.search(r"/(\d{1,9})(?=/|$|\?)", url)
+            if not m:
+                continue
+            base_id = int(m.group(1))
+            # attacker's view of its own id region baseline: the owner object as reference shape
+            owner_ref = await http_owner.request("GET", url, active=True, note="idor enum owner-ref")
+            if owner_ref.error or (owner_ref.status or 500) >= 400:
+                continue
+            accessible = []
+            for nid in range(base_id - rng, base_id + rng + 1):
+                if nid == base_id or nid < 0:
+                    continue
+                probe_url = url[:m.start(1)] + str(nid) + url[m.end(1):]
+                if not ctx.http.guard.in_scope(probe_url)[0]:
+                    continue
+                ex = await http_attacker.request("GET", probe_url, active=True, note=f"idor enum id={nid}")
+                probed += 1
+                if ex.error:
+                    continue
+                looks_object = ex.status == owner_ref.status and (ex.status or 500) < 400 and \
+                    SequenceMatcher(None, owner_ref.body[:8000], ex.body[:8000]).quick_ratio() >= 0.6
+                if looks_object:
+                    accessible.append({"id": nid, "status": ex.status, "ev": ex.id})
+            if accessible:
+                ids = [a["id"] for a in accessible]
+                obs.append(Observation(self.name, "idor_enumeration", url, "GET",
+                                       None, MEDIUM,
+                                       f"As a non-owner, {len(accessible)} adjacent object id(s) {ids} under "
+                                       f"the same path returned object-shaped responses (status "
+                                       f"{accessible[0]['status']}). Likely enumerable IDOR; confirm each "
+                                       "belongs to another user.", [owner_ref.id] + [a["ev"] for a in accessible],
+                                       {"accessible_ids": ids, "range": rng},
+                                       ["probed only a tiny declared neighbourhood",
+                                        "responses matched the owner object's shape"]))
+            if probed >= 2 * rng * len(resources):
+                break
         return obs
 
     async def _client_for(self, ctx, account) -> HttpAnalyzer:
