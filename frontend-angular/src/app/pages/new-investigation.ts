@@ -41,9 +41,7 @@ import { Api, Skill, Target } from '../api.service';
         @for (s of skills(); track s.name) {
           <div class="skill" [class.sel]="skill===s.name" (click)="skill=s.name">
             <div class="row"><span class="badge {{ s.name }}">{{ s.name.toUpperCase() }}</span>
-              <b>{{ s.title }}</b><div class="spacer"></div>
-              @if (skill===s.name) { <span class="pill">selected</span> }</div>
-            <div class="muted small">{{ s.description }}</div>
+              <b>{{ s.title }}</b></div>
           </div>
         }
       </div>
