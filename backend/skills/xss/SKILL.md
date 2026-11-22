@@ -48,3 +48,10 @@ data) is gated behind `allow_stored` and intended for local labs only.
   **persists and parses as real HTML**. Because it writes data, it runs automatically only on
   `local` targets, or elsewhere when `allow_stored` is set. Encoded-but-persisted input is recorded
   as a negative (stored safely).
+- **Real-browser execution confirmation (Playwright)**: suspected injection points and declared
+  `dom_urls` (SPA/DOM routes with a `{xss}` placeholder) are replayed in headless Chromium with
+  context-aware payloads carrying a unique token. If the token returns via a captured dialog,
+  console or `window.name`, injected JavaScript **actually executed** → the finding is upgraded to
+  **confirmed `xss_executed_browser`** (covers DOM-based XSS that a server response cannot prove).
+  Dialogs are captured programmatically, so nothing blocks. Enabled by `browser_verify` (default on
+  when Playwright is installed); the system still works without it.

@@ -18,7 +18,7 @@ from backend.intelligence.ml import classifier, dataset
 from backend.intelligence.rag import embeddings
 from backend.intelligence.rag import store as rag_store
 from backend.reports import generator
-from backend.scanner import semgrep_integration, zap_integration
+from backend.scanner import browser_verifier, semgrep_integration, zap_integration
 from backend.scanner.http_analyzer import HttpAnalyzer, extract_forms, header_observations, query_params
 
 router = APIRouter(prefix="/api")
@@ -278,6 +278,7 @@ def system_status():
         "rag": rag_store.stats(),
         "zap": zap_integration.status(),
         "semgrep": semgrep_integration.status(),
+        "browser_verifier": browser_verifier.status(),
         "intel_counts": counts(),
         "investigations_by_status": {r["status"]: r["n"] for r in invs},
         "findings_distribution": fins,

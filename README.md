@@ -144,3 +144,10 @@ modification · IDOR only across the operator's own test accounts.
 ## License / attribution
 Public references retain their original source, URL and license. Respect robots.txt, site terms and
 program rules when collecting new reports.
+
+### Automatic DOM-XSS confirmation (v3)
+With Playwright installed, the XSS skill now auto-confirms DOM-based XSS: pass the SPA route as a
+`dom_urls` template (e.g. `http://127.0.0.1:3000/#/search?q={xss}`) and the engine replays payloads
+in headless Chromium, proving execution via a token-based dialog/console oracle. On Juice Shop this
+turns the previous "potential" DOM-XSS into a **confirmed** finding automatically — the manual
+browser step above is no longer required.

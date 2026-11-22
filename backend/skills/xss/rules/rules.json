@@ -10,7 +10,16 @@
     "allow_form_posts": false,
     "extra_parameters": [],
     "allow_stored": false,
-    "max_stored_forms": 6
+    "max_stored_forms": 6,
+    "browser_verify": true,
+    "dom_urls": [],
+    "max_browser_checks": 12,
+    "browser_timeout_ms": 7000,
+    "browser_max_payloads": 5
+  },
+  "options_help": {
+    "dom_urls": "DOM/SPA routes to confirm in a real browser; put {xss} where the payload goes, e.g. 'http://host/#/search?q={xss}'. GET parameters are also auto-verified.",
+    "browser_verify": "Use headless Chromium (Playwright) to prove script execution and upgrade findings to confirmed."
   },
   "evidence_requirements": {
     "strong": "An injected inert element is parsed as a real HTML node (verified by re-parsing the response), i.e. < and > are returned unencoded in an HTML context.",

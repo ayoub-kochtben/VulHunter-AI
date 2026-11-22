@@ -13,5 +13,5 @@ numpy>=1.26
 reportlab>=4.0
 pytest>=8.0
 # Optional
-# playwright>=1.44   # only for JS-rendered pages (python -m playwright install chromium)
+playwright>=1.44   # DOM-XSS browser confirmation + JS-rendered pages; then: python -m playwright install chromium
 # semgrep>=1.70      # optional source-code analysis (pip install semgrep)
