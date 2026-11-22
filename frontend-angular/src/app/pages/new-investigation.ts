@@ -14,39 +14,24 @@ import { Api, Skill, Target } from '../api.service';
     <!-- Target / scope -->
     <div class="card">
       <h2>1 · Target & scope</h2>
-      <label>Use existing target</label>
-      <select [(ngModel)]="selectedTargetId" (ngModelChange)="onPickTarget()">
-        <option value="">— create new —</option>
-        @for (t of targets(); track t.id) { <option [value]="t.id">{{ t.name }} ({{ t.base_url }})</option> }
+      <label>Name</label><input [(ngModel)]="form.name" placeholder="Local Juice Shop">
+      <label>Target URL</label><input [(ngModel)]="form.base_url" placeholder="http://127.0.0.1:3000/">
+      <div class="muted small hint">The allowed scope is derived automatically from this URL's host —
+        only that host will be tested.</div>
+      <label>Environment</label>
+      <select [(ngModel)]="form.environment">
+        <option value="local">local</option>
+        <option value="portswigger-lab">portswigger-lab</option>
+        <option value="bug-bounty">bug-bounty</option>
       </select>
-
-      @if (!selectedTargetId) {
-        <label>Name</label><input [(ngModel)]="form.name" placeholder="Local Juice Shop">
-        <label>Target URL</label><input [(ngModel)]="form.base_url" placeholder="http://127.0.0.1:3000/">
-        <label>Allowed hosts (comma separated; defaults to target host)</label>
-        <input [(ngModel)]="form.allowed_hosts" placeholder="127.0.0.1:3000">
-        <label>Environment</label>
-        <select [(ngModel)]="form.environment">
-          <option value="local">local</option>
-          <option value="portswigger-lab">portswigger-lab</option>
-          <option value="bug-bounty">bug-bounty</option>
-        </select>
-        <div class="row">
-          <div style="flex:1"><label>Rate limit (req/s)</label><input type="number" [(ngModel)]="form.rate_limit_rps"></div>
-          <div style="flex:1"><label>Max requests</label><input type="number" [(ngModel)]="form.max_requests"></div>
-        </div>
-        <label>Authorization note</label>
-        <textarea [(ngModel)]="form.authorization_note" placeholder="I own / am authorized to test this target."></textarea>
-        <label class="chk"><input type="checkbox" [(ngModel)]="form.active_testing_authorized"> I authorize active testing (sends probes)</label>
-      } @else {
-        <div class="scopebox">
-          <div><span class="muted">URL</span> <code>{{ current()?.base_url }}</code></div>
-          <div><span class="muted">Hosts</span> <code>{{ current()?.allowed_hosts?.join(', ') }}</code></div>
-          <div><span class="muted">Active</span>
-            <span class="badge" [class.ok]="current()?.active_testing_authorized" [class.off]="!current()?.active_testing_authorized">
-              {{ current()?.active_testing_authorized ? 'authorized' : 'passive only' }}</span></div>
-        </div>
-      }
+      <div class="row">
+        <div style="flex:1"><label>Rate limit (req/s)</label><input type="number" [(ngModel)]="form.rate_limit_rps"></div>
+        <div style="flex:1"><label>Max requests</label><input type="number" [(ngModel)]="form.max_requests"></div>
+      </div>
+      <label>Authorization note <span class="muted">— who authorized this test (optional)</span></label>
+      <textarea [(ngModel)]="form.authorization_note"
+                placeholder="e.g. Local lab I own · or: PortSwigger lab I'm solving · or: HackerOne program 'acme', target in scope"></textarea>
+      <label class="chk"><input type="checkbox" [(ngModel)]="form.active_testing_authorized"> I authorize active testing (sends probes)</label>
     </div>
 
     <!-- Skill + mode -->
@@ -100,7 +85,6 @@ export class NewInvestigation {
   private router = inject(Router);
   skills = signal<Skill[]>([]);
   targets = signal<Target[]>([]);
-  selectedTargetId = '';
   skill = 'xss';
   mode = 'active';
   useZap = false;
@@ -108,22 +92,23 @@ export class NewInvestigation {
   idorResources = '';
   busy = signal(false);
   error = signal('');
-  form: any = { name: '', base_url: '', allowed_hosts: '', environment: 'local',
+  form: any = { name: '', base_url: '', environment: 'local',
     rate_limit_rps: 2, max_requests: 150, authorization_note: '', active_testing_authorized: true };
 
   constructor() {
     this.api.skills().subscribe(s => this.skills.set(s));
     this.api.targets().subscribe(t => this.targets.set(t));
   }
-  current() { return this.targets().find(t => t.id === this.selectedTargetId); }
-  onPickTarget() { this.error.set(''); }
+
+  private norm(u: string) { return (u || '').trim().replace(/\/+$/, '').toLowerCase(); }
 
   private ensureTarget(): Promise<string> {
-    if (this.selectedTargetId) return Promise.resolve(this.selectedTargetId);
-    const hosts = this.form.allowed_hosts ? this.form.allowed_hosts.split(',').map((x: string) => x.trim()).filter(Boolean) : [];
-    const body = { ...this.form, allowed_hosts: hosts };
+    // Reuse an existing target with the same URL (avoids duplicates); scope is derived from the URL.
+    const existing = this.targets().find(t => this.norm(t.base_url) === this.norm(this.form.base_url));
+    if (existing) return Promise.resolve(existing.id);
+    const body = { ...this.form, allowed_hosts: [] };  // backend derives the host allowlist from base_url
     return new Promise((res, rej) => this.api.createTarget(body).subscribe({
-      next: t => { this.targets.update(a => [t, ...a]); this.selectedTargetId = t.id; res(t.id); },
+      next: t => { this.targets.update(a => [t, ...a]); res(t.id); },
       error: e => rej(e),
     }));
   }
