@@ -204,7 +204,7 @@ async def http_probe(body: schemas.HttpProbe):
     http = HttpAnalyzer(guard)
     try:
         ex = await http.request(body.method, body.url, params=body.params or None,
-                                data=body.data, active=body.active, note="manual-probe")
+                                data=body.data, active=False, note="manual-probe")
     except Exception as e:
         raise HTTPException(400, str(e))
     finally:

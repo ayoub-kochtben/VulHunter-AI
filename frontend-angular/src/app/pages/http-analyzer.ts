@@ -8,12 +8,11 @@ import { Api, Target } from '../api.service';
   imports: [FormsModule, JsonPipe],
   template: `
   <h1>HTTP Analyzer</h1>
-  <p class="muted">Send a single scope-checked request and inspect the raw exchange. Probes that send
-    test input require active authorization on the target.</p>
+  <p class="muted">Send a single scope-checked request and inspect the raw exchange.</p>
 
   <div class="card req">
     <div class="row">
-      <select [(ngModel)]="targetId" style="max-width:280px">
+      <select [ngModel]="targetId" (ngModelChange)="pickTarget($event)" style="max-width:280px">
         <option value="">select target…</option>
         @for (t of targets(); track t.id) { <option [value]="t.id">{{ t.name }}</option> }
       </select>
@@ -23,7 +22,6 @@ import { Api, Target } from '../api.service';
       <input [(ngModel)]="url" placeholder="http://127.0.0.1:3000/search?q=test" style="flex:1">
       <button [disabled]="busy() || !targetId || !url" (click)="send()">{{ busy() ? '…' : 'Send' }}</button>
     </div>
-    <label class="chk"><input type="checkbox" [(ngModel)]="active"> mark as active probe (sends test input)</label>
     @if (error()) { <div class="err">{{ error() }}</div> }
   </div>
 
@@ -73,8 +71,6 @@ import { Api, Target } from '../api.service';
   `,
   styles: [`
     .req .row { align-items: center; }
-    .chk { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; }
-    .chk input { width: auto; }
     .two { grid-template-columns: 1fr 1fr; margin-top: 16px; }
     .metr { align-items: center; }
     .small { font-size: 12px; }
@@ -86,12 +82,18 @@ import { Api, Target } from '../api.service';
 export class HttpAnalyzer {
   private api = inject(Api);
   targets = signal<Target[]>([]);
-  targetId = ''; method = 'GET'; url = ''; active = false;
+  targetId = ''; method = 'GET'; url = '';
   res = signal<any>(null); busy = signal(false); error = signal('');
   constructor() { this.api.targets().subscribe(t => { this.targets.set(t); if (t[0]) { this.targetId = t[0].id; this.url = t[0].base_url; } }); }
+  // Changing the target pre-fills the URL with that target's base URL.
+  pickTarget(id: string) {
+    this.targetId = id;
+    const t = this.targets().find(x => x.id === id);
+    if (t) this.url = t.base_url;
+  }
   send() {
     this.busy.set(true); this.error.set('');
-    this.api.probe({ target_id: this.targetId, method: this.method, url: this.url, active: this.active }).subscribe({
+    this.api.probe({ target_id: this.targetId, method: this.method, url: this.url }).subscribe({
       next: r => { this.res.set(r); this.busy.set(false); },
       error: e => { this.error.set(e?.error?.detail || e?.message || 'failed'); this.busy.set(false); },
     });
