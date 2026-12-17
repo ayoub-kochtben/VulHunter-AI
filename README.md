@@ -15,6 +15,13 @@ Every conclusion is tied to technical evidence collected from the target. The LL
 evidence; it cannot mark something "confirmed" without a strong, reproducible observation. RAG
 similarity and ML predictions are **supporting context, never proof**.
 
+## Demo video
+
+
+
+https://github.com/user-attachments/assets/12101ae0-d01b-4c27-9ecc-0a2f58edb52a
+
+
 ## Screenshots
 ![Dashboard](docs/screenshots/dashboard.jpg)
 ![AI Investigation](docs/screenshots/ai-investigation.jpg)
