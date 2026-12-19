@@ -137,20 +137,6 @@ python -m scripts.testlab.vulnlab 8777 &                           # start lab
   metrics come from an honest held-out split and measure separability of those templated examples,
   **not** field accuracy. Append real labeled observations and retrain for meaningful numbers.
 
-## Limitations
-- The LLM is small (3B) for a 4 GB GPU; it summarizes evidence, it does not discover vulns.
-- Detection focuses on three categories and favors precision (few false positives) over recall.
-- Time-based SQLi is load-sensitive and capped at "potential".
-- Stored-XSS and IDOR need the operator to supply controlled accounts/resources.
-
-## Safety summary
-Allowlist scope · passive by default · explicit active authorization · rate limit + request budget
-· request timeouts · audit log (`data/audit.log`) · stop button · no destructive methods · no data
-modification · IDOR only across the operator's own test accounts.
-
-## License / attribution
-Public references retain their original source, URL and license. Respect robots.txt, site terms and
-program rules when collecting new reports.
 
 ### Automatic DOM-XSS confirmation (v3)
 With Playwright installed, the XSS skill now auto-confirms DOM-based XSS: pass the SPA route as a
