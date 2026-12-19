@@ -14,6 +14,7 @@ of public reports, an ML classifier and a local LLM, then produces an **evidence
 Every conclusion is tied to technical evidence collected from the target. The LLM only *interprets*
 evidence; it cannot mark something "confirmed" without a strong, reproducible observation. RAG
 similarity and ML predictions are **supporting context, never proof**.
+.
 
 ## Demo video
 
